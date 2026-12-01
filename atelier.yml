@@ -8,5 +8,5 @@ repos:
   - averymoon.co
   - beyond-the-burn
   - themoonaswesawit
-sections: [header, socials, stats, activity, repos, footer]
+sections: [header, socials, repos, stats, activity, footer]
 accent: '#C8A1B4'
