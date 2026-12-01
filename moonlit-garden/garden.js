@@ -11,7 +11,8 @@ const FR = 0.52;
 const PETALS = ['#c8a1b4', '#f4d48b', '#ffffff', '#b4a5d2', '#d8ac96'];
 function css(accent) {
     return `
-.__h{${font('fraunces700i', 22)};fill:${G.ink}}
+.__h{${font('fraunces400', 22)};font-weight:700;fill:${G.ink}}
+.__name{${font('fraunces700i', 22)};fill:${G.ink}}
 .__n{${font('fraunces400', 30)};fill:${G.ink}}
 .__s{${font('sans400', 12)};fill:${G.ink}}
 .__soft{fill:${G.soft}}
@@ -259,7 +260,7 @@ export const garden = {
             `</g>`;
         const size = fitSize(c.name, 48, 365, FR, 24);
         let text = "";
-        text += `<text x="42" y="135" class="__h" style="font-size:${size}px">${esc(c.name)}</text>`;
+        text += `<text x="42" y="135" class="__name" style="font-size:${size}px">${esc(c.name)}</text>`;
         let ty = 170;
         for (const l of wrap(c.tagline, 38, 2)) {
             text += `<text x="44" y="${ty}" class="__n" style="font-size:16px;fill:${G.soft}">${esc(l)}</text>`;
@@ -393,7 +394,7 @@ export const garden = {
             fl +
             `<text x="${W / 2}" y="32" text-anchor="middle" class="__h" style="font-size:11px">tended daily by Readme Atelier · ${updatedLabel(c.p.fetchedAt)}</text>`;
         return card(W, 84, 'Footer', {
-            fonts: ['fraunces700i'],
+            fonts: ['fraunces400'],
             css: css(c.accent),
             radius: 20,
             defs: `<linearGradient id="__sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G.sky1}"/><stop offset="1" stop-color="${G.sky2}"/></linearGradient>`,
