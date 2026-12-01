@@ -41,17 +41,23 @@ function flower(x, y, r, color) {
     return s + `<circle cx="${x}" cy="${y}" r="${(r * 0.6).toFixed(1)}" fill="#e6c17b"/>`;
 }
 function tree(x, y, s, r, delay) {
-    const th = 16 + s * 22;
-    const cr = 12 + s * 16;
-    const greens = [G.grassD, G.grass, G.grassL];
+    const th = 19 + s * 27, cr = 12 + s * 14;
     let canopy = '';
-    const blobs = [[0, 0, 1], [-0.7, 0.35, 0.75], [0.7, 0.3, 0.8], [0, -0.55, 0.7]];
-    blobs.forEach(([dx, dy, k], i) => {
-        canopy += `<circle cx="${(x + dx * cr).toFixed(1)}" cy="${(y - th - cr * 0.6 + dy * cr).toFixed(1)}" r="${(cr * k).toFixed(1)}" fill="${greens[(i + r.int(0, 2)) % 3]}"/>`;
+    const cy = y - th - cr * .5;
+    const greens = ['#3e5f4c','#52765b','#769374','#96ad86'];
+    const trunk = `<path d="M${x-3} ${y+3} Q${x-1} ${y-th*.5} ${x-3} ${cy} L${x+1} ${cy} Q${x+2} ${y-th*.4} ${x+4} ${y+3}Z" fill="${G.trunk}"/><path d="M${x} ${y-th*.45} l${-cr*.65} ${-cr*.7} M${x} ${y-th*.65} l${cr*.6} ${-cr*.55}" fill="none" stroke="${G.trunk}" stroke-width="2" stroke-linecap="round"/>`;
+    const clusters = [[-.55,.18,.65],[.55,.22,.66],[0,-.33,.9],[-.42,-.45,.57],[.43,-.35,.59],[0,.22,.67]];
+    clusters.forEach(([dx,dy,k],i)=>{
+        const cx=x+dx*cr, yy=cy+dy*cr, rr=cr*k;
+        const pts=Array.from({length:18},(_,j)=>{
+            const a=j*Math.PI/9, rad=rr*r.range(.83,1.12);
+            return [(cx+Math.cos(a)*rad).toFixed(1),(yy+Math.sin(a)*rad*.86).toFixed(1)];
+        });
+        const d=pts.map((p,j)=>{const prev=pts[(j+17)%18];return (j===0?'M':'Q'+prev.join(' ')+' ')+((+prev[0]+ +p[0])/2).toFixed(1)+' '+((+prev[1]+ +p[1])/2).toFixed(1)}).join(' ')+' Q'+pts[17].join(' ')+' '+((+pts[17][0]+ +pts[0][0])/2).toFixed(1)+' '+((+pts[17][1]+ +pts[0][1])/2).toFixed(1)+'Z';
+        canopy+=`<path d="${d}" fill="${greens[Math.min(3,Math.floor(i/2))]}"/>`;
+        for(let j=0;j<5;j++){const a=r.range(0,6.28),rad=r.range(.1,.65)*rr;const lx=cx+Math.cos(a)*rad,ly=yy+Math.sin(a)*rad*.8;canopy+=`<path d="M${lx.toFixed(1)} ${ly.toFixed(1)} q2 -2 4 -1" stroke="#b7c7a0" stroke-width=".7" stroke-linecap="round" opacity=".24" fill="none"/>`;}
     });
-    if (s > 0.55)
-        canopy += flower(x + cr * 0.4, y - th - cr * 0.9, 2.2, '#c8a1b4') + flower(x - cr * 0.5, y - th - cr * 0.4, 2.2, '#fff');
-    return `<g class="__sway" style="animation-delay:-${delay.toFixed(2)}s"><rect x="${x - 3 - s * 2}" y="${y - th}" width="${6 + s * 4}" height="${th + 4}" rx="2" fill="${G.trunk}"/>${canopy}</g>`;
+    return `<g class="__sway" style="animation-delay:-${delay.toFixed(2)}s">${trunk}${canopy}</g>`;
 }
 function paper(c, w, h, title, inner) {
     return {
@@ -77,8 +83,8 @@ export const garden = {
         const r = rng(p.login + 'garden');
         const CX = 610;
         const CY = 214;
-        const RX = 200;
-        const RY = 32;
+        const RX = 187;
+        const RY = 37;
         const topY = (x) => CY - RY * Math.sqrt(Math.max(0, 1 - ((x - CX) / RX) ** 2));
         let cloudsSvg = '';
         for (let i = 0; i < 5; i++) {
@@ -89,17 +95,26 @@ export const garden = {
         }
         // underside of the island
         let under = `M${CX - RX} ${CY}`;
-        const n = 14;
+        const n = 24;
         for (let i = 1; i < n; i++) {
             const t = i / n;
             const x = CX - RX + t * 2 * RX;
-            const depth = Math.sin(t * Math.PI) * 110 * (0.75 + r.range(0, 0.35));
+            const depth = Math.sin(t * Math.PI) * 104 * (0.82 + r.range(0, 0.25));
             under += ` L${x.toFixed(1)} ${(CY + 8 + depth).toFixed(1)}`;
         }
         under += ` L${CX + RX} ${CY} Z`;
         let strata = '';
-        for (let i = 0; i < 4; i++)
-            strata += `<path d="M${CX - RX + 30 + i * 18} ${CY + 22 + i * 16} Q${CX} ${CY + 40 + i * 22} ${CX + RX - 30 - i * 18} ${CY + 22 + i * 16}" stroke="${G.dirtD}" stroke-width="2" fill="none" opacity=".5"/>`;
+        const tex = rng(p.login + 'stone-grain');
+        for(let i=0;i<36;i++){
+            const x=tex.range(CX-RX,CX+RX), y=tex.range(CY+5,CY+112), w=tex.range(10,46), h=tex.range(5,24);
+            strata+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} l${(w*.65).toFixed(1)} ${(-h*.4).toFixed(1)} l${(w*.35).toFixed(1)} ${h.toFixed(1)} l${(-w*.6).toFixed(1)} ${(h*.45).toFixed(1)}Z" fill="${tex.pick(['#594f49','#8c7965','#a18e75','#63574e'])}" opacity=".37" stroke="#504843" stroke-width=".5"/>`;
+        }
+        strata=`<clipPath id="__rockclip"><path d="${under}"/></clipPath><g clip-path="url(#__rockclip)">${strata}</g>`;
+        let meadow = '';
+        for(let i=0;i<78;i++){
+            const x=tex.range(CX-RX+8,CX+RX-8), k=Math.sqrt(Math.max(0,1-((x-CX)/RX)**2)), y=CY+tex.range(-.86,.84)*RY*k;
+            meadow+=`<path d="M${(x-2).toFixed(1)} ${y.toFixed(1)} q1 -3 0 -5 m2 5 q0 -4 3 -6" fill="none" stroke="${tex.pick(['#b1c29b','#506f54','#8fac80'])}" stroke-width=".8" opacity=".55" stroke-linecap="round"/>`;
+        }
         let roots = '';
         for (let i = 0; i < 6; i++) {
             const x = r.range(CX - 150, CX + 150);
@@ -128,16 +143,16 @@ export const garden = {
         }
         const hx = CX - 80;
         const hy = topY(hx) + 12;
-        const house = `<g><rect x="${hx - 22}" y="${hy - 30}" width="44" height="30" rx="2" fill="#c9c1ac" stroke="${G.dirtD}" stroke-width="1.5"/>` +
+        const house = `<g transform="translate(${hx} ${hy}) scale(1.17) translate(${-hx} ${-hy})"><rect x="${hx - 22}" y="${hy - 30}" width="44" height="30" rx="2" fill="#c9c1ac" stroke="${G.dirtD}" stroke-width="1.5"/>` +
             `<g stroke="#766d66" stroke-width=".65" opacity=".45"><path d="M${hx-20} ${hy-24}h16m12 0h11M${hx-20} ${hy-16}h5m13 0h21M${hx-20} ${hy-8}h22m10 0h7M${hx-12} ${hy-24}v-5m18 5v-5m-24 13v8m18-8v8"/></g>` + `<path d="M${hx - 29} ${hy - 28}L${hx} ${hy - 52}L${hx + 29} ${hy - 28}Z" fill="#946e6b" stroke="${G.dirtD}" stroke-width="1.5" stroke-linejoin="round"/>` +
             `<path d="M${hx-19} ${hy-36}h38m-29 -7h20" stroke="#c8aaa1" stroke-width=".8" opacity=".45"/>` + `<rect x="${hx + 10}" y="${hy - 56}" width="7" height="14" fill="#795d58"/>` +
             `<rect x="${hx - 15}" y="${hy - 22}" width="11" height="10" rx="1" fill="#f4d48b"/><rect x="${hx + 4}" y="${hy - 18}" width="10" height="18" rx="1" fill="${G.trunk}"/>` +
-            [0, 1.3, 2.6].map((d) => `<circle class="__smoke" style="animation-delay:${d}s" cx="${hx + 13.5}" cy="${hy - 60}" r="5" fill="#fff"/>`).join('') +
+            `<path d="M${hx-9.5} ${hy-22}v10 M${hx-15} ${hy-17}h11" stroke="#8b7459" stroke-width=".85"/><path d="M${hx+5} ${hy-3}h8" stroke="#b29b7d" stroke-width=".65"/><ellipse cx="${hx+11}" cy="${hy-9}" rx=".85" ry=".85" fill="#d9bc83"/>` + [0, 1.3, 2.6].map((d) => `<circle class="__smoke" style="animation-delay:${d}s" cx="${hx + 13.5}" cy="${hy - 60}" r="5" fill="#fff"/>`).join('') +
             `</g>`;
         const fx = CX + RX - 36;
-        const fall = `<rect x="${fx}" y="${topY(fx) + 4}" width="10" height="${H - topY(fx)}" fill="#9fbccf" opacity=".85"/>` +
-            `<line x1="${fx + 3}" x2="${fx + 3}" y1="${topY(fx) + 4}" y2="${H}" stroke="#fff" stroke-width="2" stroke-dasharray="8 16" class="__fall"/>` +
-            `<line x1="${fx + 7}" x2="${fx + 7}" y1="${topY(fx) + 10}" y2="${H}" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 19" class="__fall" style="animation-duration:1.3s"/>`;
+        const fall = `<path d="M${fx} ${topY(fx)+4} C${fx-4} ${CY+45} ${fx+5} ${CY+72} ${fx-3} ${H} L${fx+13} ${H} C${fx+17} ${CY+72} ${fx+8} ${CY+45} ${fx+11} ${topY(fx)+4}Z" fill="#9fbccf" opacity=".64"/>` +
+            `<line x1="${fx + 3}" x2="${fx + 3}" y1="${topY(fx) + 4}" y2="${H}" stroke="#d5e5e6" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="12 16" class="__fall"/>` +
+            `<line x1="${fx + 7}" x2="${fx + 7}" y1="${topY(fx) + 10}" y2="${H}" stroke="#d5e5e6" stroke-opacity=".4" stroke-width=".8" stroke-dasharray="8 19" class="__fall" style="animation-duration:1.3s"/>`;
         // butterflies fly along CSS keyframe waypoints (no SMIL, so they never get stuck at the origin)
         const bfly = (id, pts, col, dur) => {
             const frames = pts.map(([x, y], i) => `${Math.round((i / (pts.length - 1)) * 100)}%{transform:translate(${x}px,${y}px)}`).join('');
@@ -151,7 +166,7 @@ export const garden = {
             `<path d="${under}" fill="${G.dirt}"/>` + strata + roots +
             `<ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="${G.grass}"/>` +
             `<path d="M${CX - RX} ${CY} A${RX} ${RY} 0 0 0 ${CX + RX} ${CY} L${CX + RX - 4} ${CY + 10} A${RX - 4} ${RY} 0 0 1 ${CX - RX + 4} ${CY + 10}Z" fill="${G.grassD}"/>` +
-            house + trees + flowers +
+            meadow + house + trees + flowers +
             `</g>`;
         const size = fitSize(c.name, 56, 400, FR, 24);
         let text = `<text x="36" y="58" class="__s __soft" style="font-size:11.5px;letter-spacing:.06em">+ THE GARDEN OF @${esc(p.login.toUpperCase())}</text>`;
@@ -170,13 +185,13 @@ export const garden = {
         const cw = chip.length * 6.4 + 28;
         text += `<rect x="34" y="${H - 52}" width="${cw}" height="28" rx="14" fill="#263247" opacity=".85" stroke="${G.edge}"/><text x="48" y="${H - 34}" class="__s" style="font-size:11.5px">${esc(chip)}</text>`;
         const body = `<rect width="${W}" height="${H}" fill="url(#__sky)"/>` +
-            `<circle cx="${W - 70}" cy="64" r="54" fill="#f6e8c7" opacity=".08"/><circle cx="${W - 70}" cy="64" r="28" fill="#f6e8c7"/><circle cx="${W - 60}" cy="54" r="27" fill="#202c43"/>` +
+            `<circle cx="${W - 70}" cy="64" r="48" fill="url(#__moonGlow)"/><circle cx="${W - 70}" cy="64" r="28" fill="#f6e8c7"/><circle cx="${W - 60}" cy="54" r="27" fill="#202c43"/>` +
             Array.from({length: 26}, (_, i) => `<circle cx="${410 + (i * 83 % 405)}" cy="${12 + (i * 37 % 116)}" r="${i % 5 === 0 ? 1.2 : .65}" fill="#eee6d5" opacity=".55"/>`).join("") + cloudsSvg + island + butterflies + text;
         return card(W, H, `${c.name} · GitHub profile`, {
             fonts: FONTS,
             css: css(c.accent),
             radius: 22,
-            defs: `<linearGradient id="__sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G.sky1}"/><stop offset="1" stop-color="${G.sky2}"/></linearGradient>`,
+            defs: `<radialGradient id="__moonGlow"><stop offset="0" stop-color="#f6e8c7" stop-opacity=".13"/><stop offset="1" stop-color="#f6e8c7" stop-opacity="0"/></radialGradient><linearGradient id="__sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G.sky1}"/><stop offset="1" stop-color="${G.sky2}"/></linearGradient>`,
             body,
         });
     },
@@ -199,11 +214,11 @@ export const garden = {
         let inner = langs.length ? '' : `<text x="24" y="90" class="__s __soft">Nothing planted yet</text>`;
         langs.forEach((l, i) => {
             const y = 80 + i * 25;
-            const k = Math.max(1, Math.round((l.pct / max) * 12));
+            const k = l.pct > 0 ? Math.max(1, Math.round((l.pct / max) * 12)) : 0;
             inner += `<text x="24" y="${y + 4}" class="__s" style="font-size:12.5px">${esc(truncate(l.name, 14))}</text>`;
             inner += `<line x1="134" x2="${134 + 12 * 16}" y1="${y + 6}" y2="${y + 6}" stroke="${G.edge}" stroke-width="2" stroke-linecap="round"/>`;
             for (let j = 0; j < k; j++)
-                inner += `<use href="#__fl" x="${140 + j * 16}" y="${y}" fill="${l.color}" class="__grow" style="animation-delay:${(i * 0.1 + j * 0.03).toFixed(2)}s"/>`;
+                inner += `<use href="#__fl" x="${140 + j * 16}" y="${y}" fill="${['#b4a5d2','#d8ac96','#91b5c4','#c8a1b4','#e6c17b','#a5b894'][i]}" class="__grow" style="animation-delay:${(i * 0.1 + j * 0.03).toFixed(2)}s"/>`;
             inner += `<text x="${HALF - 24}" y="${y + 4}" text-anchor="end" class="__s __soft" style="font-size:10.5px">${l.pct.toFixed(1)}%</text>`;
         });
         const pp = paper(c, HALF, 236, 'Flower beds', inner);
