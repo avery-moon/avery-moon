@@ -159,9 +159,9 @@ export const garden = {
         }
         strata=`<clipPath id="__rockclip"><path d="${under}"/></clipPath><g clip-path="url(#__rockclip)">${strata}</g>`;
         let meadow = '';
-        for(let i=0;i<78;i++){
+        for(let i=0;i<112;i++){
             const x=tex.range(CX-RX+8,CX+RX-8), k=Math.sqrt(Math.max(0,1-((x-CX)/RX)**2)), y=CY+tex.range(-.86,.84)*RY*k;
-            meadow+=`<path d="M${(x-2).toFixed(1)} ${y.toFixed(1)} q1 -3 0 -5 m2 5 q0 -4 3 -6" fill="none" stroke="${tex.pick(['#b1c29b','#506f54','#8fac80'])}" stroke-width=".8" opacity=".55" stroke-linecap="round"/>`;
+            meadow+=`<path d="M${(x-2).toFixed(1)} ${y.toFixed(1)} q1 -3 0 -5 m2 5 q0 -4 3 -6" fill="none" stroke="${tex.pick(['#b1c29b','#506f54','#8fac80'])}" stroke-width=".8" opacity=".48" stroke-linecap="round"/>`;
         }
         let roots = '';
         for (let i = 0; i < 6; i++) {
@@ -171,28 +171,30 @@ export const garden = {
         // trees from featured repos
         const repos = p.repos.slice(0, 6);
         const maxStars = Math.max(...repos.map((x) => x.stars), 1);
-        const treeCount = Math.max(3, repos.length + 1);
+        const treeCount = Math.max(4, repos.length + 1);
         let trees = '';
         let planted=0;
-        for (let i = 0; i < treeCount; i++) {
-            const x = CX - RX + 70 + (i / Math.max(1, treeCount - 1)) * (2 * RX - 140) + r.range(-10, 10);
-            if (Math.abs(x - (CX - 80)) < 34)
-                continue; // leave room for the house
-            const s = repos[i] ? 0.3 + 0.7 * Math.sqrt(repos[i].stars / maxStars) : r.range(0.2, 0.45);
-            trees += tree(x, topY(x) + 10, s, r, r.range(0, 4), planted++, season);
+        // Stable landscape plan; repository count and stars still affect growth.
+        const plots=[[-137,0,.53],[-19,-4,.58],[57,-5,.45],[151,-1,.56],[-166,13,.32],[28,17,.35],[110,17,.32]];
+        for (let i=0;i<treeCount;i++) {
+            const [dx,dy,base]=plots[i];
+            const x=CX+dx, y=topY(x)+12+dy;
+            const size=base+(repos[i]? .33*Math.sqrt(repos[i].stars/maxStars):0);
+            trees+=tree(x,y,size,rng(p.login+'tree'+i),i*.83,i,season);
+            planted++;
         }
         // flowers from contributions
         const fcount = Math.min(46, 8 + Math.round(p.stats.contributions / 35));
         let flowers = '';
         for (let i = 0; i < fcount; i++) {
-            const x = Math.max(CX-RX+26,Math.min(CX+RX-48,CX+[-112,-35,36,100][i%4]+r.range(-16,16)));
+            const x = Math.max(CX-RX+26,Math.min(CX+RX-48,CX+[-117,-46,29,72][i%4]+r.range(-16,16)));
             const yTop = topY(x) + 6;
-            const y = r.range(Math.max(yTop,CY+10), CY + RY - 8);
+            const y = r.range(Math.max(yTop,CY+5), CY + RY*Math.sqrt(Math.max(0,1-((x-CX)/RX)**2))-5);
             flowers += `<g class="__grow" style="animation-delay:${(0.3 + i * 0.03).toFixed(2)}s"><line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y + 6).toFixed(1)}" stroke="${G.grassD}" stroke-width="1.2"/>${seasonalFlower(+x.toFixed(1), +y.toFixed(1), r.range(1.8, 2.8), r.pick(palette.flowers), season,i)}</g>`;
         }
-        const hx = CX - 80;
-        const hy = topY(hx) + 12;
-        const house = `<g transform="translate(${hx} ${hy}) scale(1.27) translate(${-hx} ${-hy})"><rect x="${hx - 22}" y="${hy - 30}" width="44" height="30" rx="2" fill="#c9c1ac" stroke="${G.dirtD}" stroke-width="1.5"/>` +
+        const hx = CX - 91;
+        const hy = topY(hx) + 18;
+        const house = `<g transform="translate(${hx} ${hy}) scale(1.32) translate(${-hx} ${-hy})"><rect x="${hx - 22}" y="${hy - 30}" width="44" height="30" rx="2" fill="#c9c1ac" stroke="${G.dirtD}" stroke-width="1.5"/>` +
             `<g stroke="#766d66" stroke-width=".65" opacity=".45"><path d="M${hx-20} ${hy-24}h16m12 0h11M${hx-20} ${hy-16}h5m13 0h21M${hx-20} ${hy-8}h22m10 0h7M${hx-12} ${hy-24}v-5m18 5v-5m-24 13v8m18-8v8"/></g>` + `<path d="M${hx - 29} ${hy - 28}L${hx} ${hy - 52}L${hx + 29} ${hy - 28}Z" fill="#596273" stroke="${G.dirtD}" stroke-width="1.5" stroke-linejoin="round"/>` +
             `<path d="M${hx-19} ${hy-36}h38m-29 -7h20" stroke="#9aabb8" stroke-width=".8" opacity=".45"/>` + `<rect x="${hx + 10}" y="${hy - 56}" width="7" height="14" fill="#795d58"/>` +
             `<path d="M${hx-18} ${hy-28}V${hy-3} M${hx+18} ${hy-28}V${hy-3} M${hx-22} ${hy-25}H${hx+22} M${hx-18} ${hy-28}l9 10 M${hx+18} ${hy-28}l-9 10" stroke="#67534a" stroke-width="1.7" fill="none"/><path d="M${hx-11} ${hy-29} L${hx-11} ${hy-43} L${hx} ${hy-58} L${hx+11} ${hy-43} L${hx+11} ${hy-29}Z" fill="#c9c1ac" stroke="#62534c" stroke-width="1.3"/><path d="M${hx-11} ${hy-30}h22 M${hx-10} ${hy-42}l10 -13 10 13 M${hx-10} ${hy-41}v12 M${hx+10} ${hy-41}v12" fill="none" stroke="#67534a" stroke-width="1.2"/><path d="M${hx-14} ${hy-42}L${hx} ${hy-64}L${hx+14} ${hy-42}" fill="none" stroke="#4e5666" stroke-width="3" stroke-linejoin="round"/><rect class="__window" x="${hx-4}" y="${hy-44}" width="8" height="10" rx="1" fill="#f4d48b"/><path d="M${hx} ${hy-44}v10 M${hx-4} ${hy-39}h8" stroke="#8b7459" stroke-width=".8"/><rect class="__window" x="${hx - 15}" y="${hy - 22}" width="11" height="10" rx="1" fill="#f4d48b"/><path d="M${hx+22} ${hy-30}l8 -5v29l-8 6Z" fill="#a39d8d" stroke="#655b55" stroke-width=".9"/><path d="M${hx+20} ${hy-29}l9 -7 -7 -4Z" fill="#485262"/><rect class="__window" x="${hx-1}" y="${hy-21}" width="4" height="8" fill="#e7c68b"/><rect x="${hx + 4}" y="${hy - 18}" width="10" height="18" rx="1" fill="${G.trunk}"/>` +
@@ -211,14 +213,49 @@ export const garden = {
         const butterflies = bfly('bf1', [[CX - 150, CY - 70], [CX - 60, CY - 130], [CX + 60, CY - 60], [CX + 170, CY - 100], [CX + 20, CY - 150], [CX - 150, CY - 70]], c.accent, 16) +
             bfly('bf2', [[CX + 130, CY - 120], [CX + 20, CY - 70], [CX - 110, CY - 140], [CX - 30, CY - 90], [CX + 200, CY - 70], [CX + 130, CY - 120]], '#f4d48b', 21);
         const riverEndY = CY + RY*Math.sqrt(1-((fx+5-CX)/RX)**2);
-        const riverD = `M${CX+75} ${topY(CX+75)-1} C${CX+94} ${CY-27} ${CX+89} ${CY-12} ${CX+88} ${CY-8} S${CX+92} ${CY+6} ${CX+113} ${CY+1} S${fx-3} ${CY+5} ${fx+5} ${riverEndY+2}`;
-        const stream = `<path d="${riverD}" stroke="#91aab4" stroke-width="8.5" fill="none"/><path d="${riverD}" stroke="#a4c0cb" stroke-width="6.8" fill="none"/><path d="${riverD}" stroke="#dbe5df" stroke-width="1" stroke-dasharray="7 13" class="__fall" fill="none" opacity=".42"/>`;
+        const riverD = `M${CX+104} ${topY(CX+104)} C${CX+120} ${CY-22} ${CX+100} ${CY-10} ${CX+110} ${CY-4} S${CX+137} ${CY+2} ${fx+5} ${riverEndY+2}`;
+        const stream = `<path d="${riverD}" stroke="#7f9daa" stroke-width="9" fill="none"/><path d="${riverD}" stroke="#a4c0cb" stroke-width="6" fill="none"/><path d="${riverD}" stroke="#dbe5df" stroke-width="1" stroke-dasharray="7 13" class="__fall" fill="none" opacity=".42"/>`;
+        // Landscape planting zones are independently seeded, so edits to tree shapes do not move the garden.
+        const land=rng(p.login+'landscape-v1');
+        let ground='', plantings='', frontPlants='';
+        function patch(x,y,rx,ry,color,opacity){
+            return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${color}" opacity="${opacity}"/>`;
+        }
+        function fern(x,y,k=1){
+            let art=`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 1Q-2 -7 -5 -11 M0 1Q3 -8 6 -11 M0 1Q0 -8 0 -15" stroke="${palette.edge}" fill="none" stroke-width=".8"/>`;
+            for(let j=0;j<4;j++){const h=-3-j*2.1;art+=`<path d="M0 ${h}q-4 -3 -5 -1q2 3 5 1M0 ${h}q4 -3 5 -1q-2 3 -5 1" fill="${palette.leaf[2]}" opacity=".85"/>`;}
+            return art+'</g>';
+        }
+        function shrub(x,y,k=1){
+            return `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="1" rx="9" ry="3" fill="#253e34" opacity=".22"/><path d="M-9 0Q-12 -5 -6 -7Q-4 -13 1 -9Q7 -12 8 -5Q13 -4 9 0Z" fill="${palette.leaf[0]}"/><path d="M-8 -2Q-10 -6 -5 -7Q-3 -11 2 -8Q7 -10 8 -4Q3 -1 -8 -2Z" fill="${palette.leaf[1]}"/><path d="M-5 -6Q-2 -10 2 -7M3 -7Q6 -8 7 -5" fill="none" stroke="${palette.leaf[3]}" stroke-width=".8" opacity=".6"/></g>`;
+        }
+        function stone(x,y,k=1){
+            return `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-5 1L-4 -2 0 -4 4 -2 6 1 1 3Z" fill="#77786f"/><path d="M-4 -2L0 -4 4 -2 1 0 -5 1Z" fill="#b1b0a0" opacity=".68"/></g>`;
+        }
+        function clump(x,y,k=1){
+            return `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0Q-2 -5 -5 -8M0 0Q-1 -6 0 -10M0 0Q3 -5 6 -7M0 0Q4 -2 7 -3" stroke="${palette.leaf[1]}" stroke-width=".8" fill="none" stroke-linecap="round"/></g>`;
+        }
+        for(let i=0;i<30;i++){
+            const dx=land.range(-160,160), x=CX+dx, lim=RY*Math.sqrt(Math.max(0,1-(dx/RX)**2)), y=CY+land.range(-.78,.78)*lim;
+            ground+=patch(x,y,land.range(5,15),land.range(1.4,3.5),i%2?palette.leaf[0]:palette.leaf[3],.085);
+        }
+        // Cottage border, with its front door and path kept open.
+        for(const [dx,dy,k] of [[-34,5,1],[-28,12,.8],[25,7,.82],[32,1,.95],[-40,1,.72]]) {
+            const x=hx+dx,y=hy+dy;plantings+=shrub(x,y,k);
+            if(season!=='winter')for(let j=0;j<3;j++)plantings+=seasonalFlower(x+(j-1)*4,y-5-j%2*2,1.1,palette.flowers[j%palette.flowers.length],season,j);
+        }
+        // Woodland understory and meadow edges.
+        for(const [dx,dy,k] of [[-151,8,.8],[-128,19,.8],[-42,11,.7],[8,14,.7],[44,19,.9],[72,3,.8],[167,1,.7]])plantings+=fern(CX+dx,CY+dy,k);
+        for(const [dx,dy,k] of [[-154,16,.8],[-118,22,.65],[-52,25,.7],[15,29,.7],[64,22,.8],[86,9,.65],[144,13,.72],[166,7,.7]])frontPlants+=clump(CX+dx,CY+dy,k);
+        // Riverbank stones and reeds; never across the water itself.
+        for(const [dx,dy,k] of [[96,-23,.65],[124,-17,.7],[101,-7,.6],[126,-2,.8],[137,11,.65],[163,9,.8],[145,24,.6]])frontPlants+=stone(CX+dx,CY+dy,k);
+        for(const [dx,dy,k] of [[96,-15,.75],[128,-9,.6],[116,7,.85],[160,3,.8],[137,22,.6]])frontPlants+=clump(CX+dx,CY+dy,k);
         const island = `<g class="__bob">` +
             fall +
             `<path d="${under}" fill="${G.dirt}"/>` + strata + roots +
             `<ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="${palette.grass}"/>` + `<ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="url(#__lawnShade)"/>` +
             `<path d="M${CX - RX} ${CY} A${RX} ${RY} 0 0 0 ${CX + RX} ${CY} L${CX + RX - 4} ${CY + 10} A${RX - 4} ${RY} 0 0 1 ${CX - RX + 4} ${CY + 10}Z" fill="${palette.edge}"/>` +
-            meadow + `<ellipse cx="${hx+5}" cy="${hy+4}" rx="27" ry="6" fill="#263b36" opacity=".17"/>` + stream + `<g opacity=".83">${Array.from({length:10},(_,i)=>{const t=i/9,xx=hx+11+Math.sin(t*5)*7+t*8,yy=hy+2+t*(CY+27-hy);return `<ellipse cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" rx="${2.6+t*.9}" ry="${1.6+t*.6}" fill="${i%2?"#a79d86":"#8e8a7d"}" stroke="#d0c5a9" stroke-opacity=".35" stroke-width=".5" transform="rotate(${i%3*12-12} ${xx} ${yy})"/>`;}).join("")}</g>` + house + trees + flowers +
+            ground + meadow + `<ellipse cx="${hx+5}" cy="${hy+4}" rx="27" ry="6" fill="#263b36" opacity=".17"/>` + stream + `<g opacity=".83">${Array.from({length:10},(_,i)=>{const t=i/9,xx=hx+11+Math.sin(t*5)*7+t*8,yy=hy+2+t*(CY+27-hy);return `<ellipse cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" rx="${2.6+t*.9}" ry="${1.6+t*.6}" fill="${i%2?"#a79d86":"#8e8a7d"}" stroke="#d0c5a9" stroke-opacity=".35" stroke-width=".5" transform="rotate(${i%3*12-12} ${xx} ${yy})"/>`;}).join("")}</g>` + trees + house + plantings + flowers + frontPlants +
             `</g>`;
         const size = fitSize(c.name, 48, 365, FR, 24);
         let text = "";
