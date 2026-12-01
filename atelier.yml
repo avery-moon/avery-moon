@@ -1,0 +1,12 @@
+username: avery-moon
+theme: garden
+name: Avery Moon
+tagline: Exploring technology, environmental research and visual storytelling.
+socials:
+  website: averymoon.co
+repos:
+  - averymoon.co
+  - beyond-the-burn
+  - themoonaswesawit
+sections: [header, socials, repos, stats, activity, footer]
+accent: '#C8A1B4'

@@ -1,0 +1,58 @@
+name: Moonlit Garden
+on:
+  push:
+    branches: [moonlit-garden, main]
+    paths:
+      - atelier.yml
+      - 'moonlit-garden/**'
+      - '.github/workflows/moonlit-garden.yml'
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+concurrency:
+  group: moonlit-garden-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  build:
+    if: github.ref_name == 'moonlit-garden' || github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: monokernn/readme-atelier
+          ref: 37869cbb55133bd8594c068a45d77e10556b2dfb
+          path: .atelier-engine
+          persist-credentials: false
+      - name: Install pinned renderer
+        run: npm ci --omit=dev --no-audit --no-fund --prefix .atelier-engine
+      - name: Apply Moonlit Garden theme
+        run: |
+          cp moonlit-garden/garden.js .atelier-engine/dist/themes/garden.js
+          node --check .atelier-engine/dist/themes/garden.js
+      - name: Fit three project cards on one row
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('.atelier-engine/dist/build.js')
+          s = p.read_text()
+          old = "'width=\"49%\"', r.name"
+          assert old in s
+          p.write_text(s.replace(old, "repos.length === 3 ? 'width=\"32%\"' : 'width=\"49%\"', r.name"))
+          PY
+      - name: Generate profile
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ATELIER_USER: ${{ github.repository_owner }}
+        run: node .atelier-engine/dist/cli.js build --config atelier.yml
+      - name: Commit preview
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md atelier
+          if ! git diff --cached --quiet; then
+            git commit -m "Render Moonlit Garden preview"
+            git pull --rebase && git push
+          fi
