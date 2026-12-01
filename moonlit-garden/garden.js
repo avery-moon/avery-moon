@@ -23,7 +23,7 @@ function css(accent) {
 .__drift{animation:__drift 40s linear infinite alternate}
 @keyframes __drift{to{transform:translateX(-60px)}}
 .__smoke{animation:__smoke 5.4s ease-out infinite;opacity:0;transform-box:fill-box;transform-origin:center}
-@keyframes __smoke{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.30}100%{transform:translate(10px,-29px) scale(1.2);opacity:0}}
+@keyframes __smoke{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.18}100%{transform:translate(10px,-29px) scale(1.2);opacity:0}}
 .__flap{transform-box:fill-box;transform-origin:center;animation:__flap .35s ease-in-out infinite alternate}
 @keyframes __flap{to{transform:scaleX(.25)}}
 .__fall{animation:__fall .9s linear infinite}
@@ -82,6 +82,8 @@ function tree(x, y, s, r, delay, species=0, season='summer') {
     const bare=season==='winter'&&!evergreen;
     const bark=kind===2?'#bcb5a3':G.trunk;
     const trunk = `<path d="M${x-3} ${y+3} Q${x-1} ${y-th*.5} ${x-3} ${cy} L${x+1} ${cy} Q${x+2} ${y-th*.4} ${x+4} ${y+3}Z" fill="${bark}"/><path d="M${x} ${y-th*.45} l${-cr*.65} ${-cr*.7} M${x} ${y-th*.65} l${cr*.6} ${-cr*.55}" fill="none" stroke="${bark}" stroke-width="2" stroke-linecap="round"/>`;
+    let branches="";
+    for(let j=0;j<5;j++){const sign=j%2?1:-1,yy=y-th*(.36+j*.105),xx=x+sign*cr*(.45+(j%3)*.2),ey=yy-cr*(.5+j*.06);branches+=`<path d="M${x} ${yy} Q${x+sign*cr*.28} ${yy-5} ${xx} ${ey} M${xx-sign*cr*.18} ${ey+5} l${sign*cr*.22} -7" stroke="${bark}" stroke-width="${j<2?1.5:.85}" stroke-linecap="round" fill="none" opacity=".92"/>`;}
     const clusters = kind===1?[[-.72,.3,.52],[.72,.3,.52],[0,-.35,.85],[-.45,-.35,.6],[.45,-.35,.6],[0,.2,.7]]:kind===2?[[0,-.75,.52],[-.4,-.3,.55],[.4,-.15,.55],[0,.28,.55]]:[[ -.55,.18,.65],[.55,.22,.66],[0,-.33,.9],[-.42,-.45,.57],[.43,-.35,.59],[0,.22,.67]];
     if(evergreen) {
         for(let j=0;j<7;j++){
@@ -104,11 +106,11 @@ function tree(x, y, s, r, delay, species=0, season='summer') {
         });
         const d=pts.map((p,j)=>{const prev=pts[(j+17)%18];return (j===0?'M':'Q'+prev.join(' ')+' ')+((+prev[0]+ +p[0])/2).toFixed(1)+' '+((+prev[1]+ +p[1])/2).toFixed(1)}).join(' ')+' Q'+pts[17].join(' ')+' '+((+pts[17][0]+ +pts[0][0])/2).toFixed(1)+' '+((+pts[17][1]+ +pts[0][1])/2).toFixed(1)+'Z';
         canopy+=`<path d="${d}" fill="${greens[Math.min(3,Math.floor(i/2))]}"/><path d="${d}" fill="none" stroke="#c3d0b4" stroke-width=".45" opacity=".28"/>`;
-        for(let j=0;j<9;j++){const a=r.range(0,6.28),rad=r.range(.1,.65)*rr;const lx=cx+Math.cos(a)*rad,ly=yy+Math.sin(a)*rad*.8;canopy+=`<path d="M${lx.toFixed(1)} ${ly.toFixed(1)} q2 -2 4 -1" stroke="#b7c7a0" stroke-width=".7" stroke-linecap="round" opacity=".24" fill="none"/>`;}
+        for(let j=0;j<15;j++){const a=r.range(0,6.28),rad=r.range(.1,.83)*rr;const lx=cx+Math.cos(a)*rad,ly=yy+Math.sin(a)*rad*.8;canopy+=`<g transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)}) rotate(${Math.round(a*57.3)})"><path d="M0 0Q2 -2 4 0Q2 2 0 0Z" fill="${greens[(j+i)%4]}" stroke="#d3d7b1" stroke-width=".3" opacity=".76"/><path d="M0 0h3.2" stroke="#4f5543" stroke-width=".35" opacity=".4"/></g>`;}
     });
     if(kind===1&&!bare){for(let j=0;j<11;j++){const dx=(j-5)*cr*.19;canopy+=`<path d="M${x+dx} ${cy-4} q${dx*.15} 10 ${dx*.2} ${12+Math.abs(dx)*.5}" stroke="${greens[2]}" stroke-width="1.4" opacity=".8" fill="none" stroke-linecap="round"/>`;}}
     if(kind===2)for(let j=0;j<5;j++)canopy+=`<path d="M${x-2} ${y-6-j*5}h4" stroke="#686964" stroke-width=".9"/>`;
-    return `<g class="__sway" style="animation-delay:-${delay.toFixed(2)}s">${trunk}${canopy}</g>`;
+    return `<g><ellipse cx="${x+3}" cy="${y+2}" rx="${cr*.62}" ry="${cr*.15}" fill="#263b36" opacity=".16"/><g class="__sway" style="animation-delay:-${delay.toFixed(2)}s">${trunk}${branches}${canopy}</g></g>`;
 }
 function paper(c, w, h, title, inner) {
     return {
@@ -189,9 +191,9 @@ export const garden = {
         const fcount = Math.min(46, 8 + Math.round(p.stats.contributions / 35));
         let flowers = '';
         for (let i = 0; i < fcount; i++) {
-            const x = r.range(CX - RX + 26, CX + RX - 26);
+            const x = Math.max(CX-RX+26,Math.min(CX+RX-48,CX+[-112,-35,36,100][i%4]+r.range(-16,16)));
             const yTop = topY(x) + 6;
-            const y = r.range(yTop, CY + RY - 8);
+            const y = r.range(Math.max(yTop,CY+10), CY + RY - 8);
             flowers += `<g class="__grow" style="animation-delay:${(0.3 + i * 0.03).toFixed(2)}s"><line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y + 6).toFixed(1)}" stroke="${G.grassD}" stroke-width="1.2"/>${seasonalFlower(+x.toFixed(1), +y.toFixed(1), r.range(1.8, 2.8), r.pick(palette.flowers), season,i)}</g>`;
         }
         const hx = CX - 80;
@@ -200,12 +202,12 @@ export const garden = {
             `<g stroke="#766d66" stroke-width=".65" opacity=".45"><path d="M${hx-20} ${hy-24}h16m12 0h11M${hx-20} ${hy-16}h5m13 0h21M${hx-20} ${hy-8}h22m10 0h7M${hx-12} ${hy-24}v-5m18 5v-5m-24 13v8m18-8v8"/></g>` + `<path d="M${hx - 29} ${hy - 28}L${hx} ${hy - 52}L${hx + 29} ${hy - 28}Z" fill="#596273" stroke="${G.dirtD}" stroke-width="1.5" stroke-linejoin="round"/>` +
             `<path d="M${hx-19} ${hy-36}h38m-29 -7h20" stroke="#9aabb8" stroke-width=".8" opacity=".45"/>` + `<rect x="${hx + 10}" y="${hy - 56}" width="7" height="14" fill="#795d58"/>` +
             `<path d="M${hx-18} ${hy-28}V${hy-3} M${hx+18} ${hy-28}V${hy-3} M${hx-22} ${hy-25}H${hx+22} M${hx-18} ${hy-28}l9 10 M${hx+18} ${hy-28}l-9 10" stroke="#67534a" stroke-width="1.7" fill="none"/><path d="M${hx-11} ${hy-29} L${hx-11} ${hy-43} L${hx} ${hy-58} L${hx+11} ${hy-43} L${hx+11} ${hy-29}Z" fill="#c9c1ac" stroke="#62534c" stroke-width="1.3"/><path d="M${hx-11} ${hy-30}h22 M${hx-10} ${hy-42}l10 -13 10 13 M${hx-10} ${hy-41}v12 M${hx+10} ${hy-41}v12" fill="none" stroke="#67534a" stroke-width="1.2"/><path d="M${hx-14} ${hy-42}L${hx} ${hy-64}L${hx+14} ${hy-42}" fill="none" stroke="#4e5666" stroke-width="3" stroke-linejoin="round"/><rect class="__window" x="${hx-4}" y="${hy-44}" width="8" height="10" rx="1" fill="#f4d48b"/><path d="M${hx} ${hy-44}v10 M${hx-4} ${hy-39}h8" stroke="#8b7459" stroke-width=".8"/><rect class="__window" x="${hx - 15}" y="${hy - 22}" width="11" height="10" rx="1" fill="#f4d48b"/><path d="M${hx+22} ${hy-30}l8 -5v29l-8 6Z" fill="#a39d8d" stroke="#655b55" stroke-width=".9"/><path d="M${hx+20} ${hy-29}l9 -7 -7 -4Z" fill="#485262"/><rect class="__window" x="${hx-1}" y="${hy-21}" width="4" height="8" fill="#e7c68b"/><rect x="${hx + 4}" y="${hy - 18}" width="10" height="18" rx="1" fill="${G.trunk}"/>` +
-            `<path d="M${hx-9.5} ${hy-22}v10 M${hx-15} ${hy-17}h11" stroke="#8b7459" stroke-width=".85"/><path d="M${hx+5} ${hy-3}h8" stroke="#b29b7d" stroke-width=".65"/><ellipse cx="${hx+11}" cy="${hy-9}" rx=".85" ry=".85" fill="#d9bc83"/>` + [0, 1.3, 2.6].map((d) => `<path class="__smoke" style="animation-delay:${d}s" d="M${hx+13} ${hy-57} q-5 -5 1 -10 t2 -9" stroke="#c2cad1" stroke-width="2.3" stroke-linecap="round" fill="none"/>`).join('') +
-            `</g>`;
+            `<path d="M${hx-9.5} ${hy-22}v10 M${hx-15} ${hy-17}h11" stroke="#8b7459" stroke-width=".85"/><path d="M${hx+5} ${hy-3}h8" stroke="#b29b7d" stroke-width=".65"/><ellipse cx="${hx+11}" cy="${hy-9}" rx=".85" ry=".85" fill="#d9bc83"/>` + [0, 1.3, 2.6].map((d) => `<path class="__smoke" style="animation-delay:${d}s" d="M${hx+13} ${hy-57} q-5 -5 1 -10 t2 -9" stroke="#c2cad1" stroke-width="1.5" stroke-linecap="round" fill="none"/>`).join('') +
+            `<g stroke="#526b48" fill="none" stroke-width=".9"><path d="M${hx-20} ${hy}q-3 -8 1 -15t-2 -11"/></g><g fill="#70875a">${[0,1,2,3,4].map(i=>`<ellipse cx="${hx-20+(i%2?2:-2)}" cy="${hy-4-i*5}" rx="2" ry="1.2" transform="rotate(${i%2?35:-35} ${hx-20} ${hy-4-i*5})"/>`).join("")}</g><g stroke="#bac1c4" opacity=".3" stroke-width=".55"><path d="M${hx-20} ${hy-32}h8m-3 -5h7m-1 -5h5 M${hx+13} ${hy-36}h7m-10 -5h5"/></g></g>`;
         const fx = CX + RX - 36;
-        const fall = `<path d="M${fx} ${topY(fx)+4} C${fx-4} ${CY+45} ${fx+5} ${CY+72} ${fx-3} ${H} L${fx+13} ${H} C${fx+17} ${CY+72} ${fx+8} ${CY+45} ${fx+11} ${topY(fx)+4}Z" fill="#9fbccf" opacity=".64"/>` +
-            `<line x1="${fx + 3}" x2="${fx + 3}" y1="${topY(fx) + 4}" y2="${H}" stroke="#d5e5e6" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="12 16" class="__fall"/>` +
-            `<line x1="${fx + 7}" x2="${fx + 7}" y1="${topY(fx) + 10}" y2="${H}" stroke="#d5e5e6" stroke-opacity=".4" stroke-width=".8" stroke-dasharray="8 19" class="__fall" style="animation-duration:1.3s"/>`;
+        const fall = `<path d="M${fx} ${CY+RY*Math.sqrt(1-((fx+5-CX)/RX)**2)-1} C${fx-4} ${CY+45} ${fx+5} ${CY+72} ${fx-3} ${H} L${fx+13} ${H} C${fx+17} ${CY+72} ${fx+8} ${CY+45} ${fx+11} ${CY+RY*Math.sqrt(1-((fx+5-CX)/RX)**2)-1}Z" fill="url(#__waterfall)" opacity=".85"/>` +
+            `<line x1="${fx + 3}" x2="${fx + 3}" y1="${CY+RY*Math.sqrt(1-((fx+5-CX)/RX)**2)+1}" y2="${H}" stroke="#d5e5e6" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="12 16" class="__fall"/>` +
+            `<line x1="${fx + 7}" x2="${fx + 7}" y1="${CY+RY*Math.sqrt(1-((fx+5-CX)/RX)**2)+5}" y2="${H}" stroke="#d5e5e6" stroke-opacity=".4" stroke-width=".8" stroke-dasharray="8 19" class="__fall" style="animation-duration:1.3s"/>`;
         // butterflies fly along CSS keyframe waypoints (no SMIL, so they never get stuck at the origin)
         const bfly = (id, pts, col, dur) => {
             const frames = pts.map(([x, y], i) => `${Math.round((i / (pts.length - 1)) * 100)}%{transform:translate(${x}px,${y}px)}`).join('');
@@ -214,13 +216,15 @@ export const garden = {
         };
         const butterflies = bfly('bf1', [[CX - 150, CY - 70], [CX - 60, CY - 130], [CX + 60, CY - 60], [CX + 170, CY - 100], [CX + 20, CY - 150], [CX - 150, CY - 70]], c.accent, 16) +
             bfly('bf2', [[CX + 130, CY - 120], [CX + 20, CY - 70], [CX - 110, CY - 140], [CX - 30, CY - 90], [CX + 200, CY - 70], [CX + 130, CY - 120]], '#f4d48b', 21);
-        const stream = `<path d="M${CX+63} ${CY-27} C${CX+95} ${CY-29} ${CX+72} ${CY-3} ${CX+112} ${CY-5} S${fx+4} ${CY+5} ${fx+5} ${CY+19}" stroke="#526e64" stroke-width="13" stroke-linecap="round" fill="none" opacity=".7"/><path d="M${CX+63} ${CY-27} C${CX+95} ${CY-29} ${CX+72} ${CY-3} ${CX+112} ${CY-5} S${fx+4} ${CY+5} ${fx+5} ${CY+19}" stroke="#8faebd" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M${CX+63} ${CY-27} C${CX+95} ${CY-29} ${CX+72} ${CY-3} ${CX+112} ${CY-5} S${fx+4} ${CY+5} ${fx+5} ${CY+19}" stroke="#d3e1dd" stroke-width="1" stroke-dasharray="5 14" class="__fall" fill="none" opacity=".5"/>`;
+        const riverEndY = CY + RY*Math.sqrt(1-((fx+5-CX)/RX)**2);
+        const riverD = `M${CX+27} ${topY(CX+27)-1} C${CX+62} ${CY-34} ${CX+86} ${CY-15} ${CX+69} ${CY-9} S${CX+83} ${CY+6} ${CX+113} ${CY+1} S${fx-3} ${CY+5} ${fx+5} ${riverEndY+2}`;
+        const stream = `<path d="${riverD}" stroke="#91aab4" stroke-width="9.5" fill="none"/><path d="${riverD}" stroke="#a4c0cb" stroke-width="6.8" fill="none"/><path d="${riverD}" stroke="#dbe5df" stroke-width="1" stroke-dasharray="7 13" class="__fall" fill="none" opacity=".42"/>`;
         const island = `<g class="__bob">` +
             fall +
             `<path d="${under}" fill="${G.dirt}"/>` + strata + roots +
-            `<ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="${palette.grass}"/>` +
+            `<ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="${palette.grass}"/>` + `<ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="url(#__lawnShade)"/>` +
             `<path d="M${CX - RX} ${CY} A${RX} ${RY} 0 0 0 ${CX + RX} ${CY} L${CX + RX - 4} ${CY + 10} A${RX - 4} ${RY} 0 0 1 ${CX - RX + 4} ${CY + 10}Z" fill="${palette.edge}"/>` +
-            `<path d="M${CX-RX+15} ${CY+13} Q${CX-115} ${CY+42} ${CX-56} ${CY+32} T${CX+68} ${CY+35} T${CX+RX-19} ${CY+12}" stroke="#587052" stroke-width="3" stroke-linecap="round" stroke-dasharray="14 8 4 9" opacity=".5" fill="none"/>` + meadow + stream + `<g opacity=".83">${Array.from({length:10},(_,i)=>{const t=i/9,xx=hx+11+Math.sin(t*5)*7+t*8,yy=hy+2+t*(CY+27-hy);return `<ellipse cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" rx="${2.6+t*.9}" ry="${1.6+t*.6}" fill="${i%2?"#a79d86":"#8e8a7d"}" stroke="#d0c5a9" stroke-opacity=".35" stroke-width=".5" transform="rotate(${i%3*12-12} ${xx} ${yy})"/>`;}).join("")}</g>` + house + trees + flowers +
+            meadow + `<ellipse cx="${hx+5}" cy="${hy+4}" rx="27" ry="6" fill="#263b36" opacity=".17"/>` + stream + `<g opacity=".83">${Array.from({length:10},(_,i)=>{const t=i/9,xx=hx+11+Math.sin(t*5)*7+t*8,yy=hy+2+t*(CY+27-hy);return `<ellipse cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" rx="${2.6+t*.9}" ry="${1.6+t*.6}" fill="${i%2?"#a79d86":"#8e8a7d"}" stroke="#d0c5a9" stroke-opacity=".35" stroke-width=".5" transform="rotate(${i%3*12-12} ${xx} ${yy})"/>`;}).join("")}</g>` + house + trees + flowers +
             `</g>`;
         const size = fitSize(c.name, 48, 365, FR, 24);
         let text = "";
@@ -245,7 +249,7 @@ export const garden = {
             fonts: FONTS,
             css: css(c.accent),
             radius: 22,
-            defs: `<radialGradient id="__moonGlow"><stop offset="0" stop-color="#f6e8c7" stop-opacity=".13"/><stop offset="1" stop-color="#f6e8c7" stop-opacity="0"/></radialGradient><linearGradient id="__sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G.sky1}"/><stop offset="1" stop-color="${G.sky2}"/></linearGradient>`,
+            defs: `<radialGradient id="__lawnShade" cx="34%" cy="25%" r="80%"><stop stop-color="#d0d6aa" stop-opacity=".12"/><stop offset="1" stop-color="#203d36" stop-opacity=".22"/></radialGradient><linearGradient id="__waterfall" x2="0" y2="1"><stop stop-color="#b6d0d9" stop-opacity=".9"/><stop offset=".8" stop-color="#9fbccf" stop-opacity=".5"/><stop offset="1" stop-color="#b6d0d9" stop-opacity=".12"/></linearGradient><radialGradient id="__moonGlow"><stop offset="0" stop-color="#f6e8c7" stop-opacity=".13"/><stop offset="1" stop-color="#f6e8c7" stop-opacity="0"/></radialGradient><linearGradient id="__sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G.sky1}"/><stop offset="1" stop-color="${G.sky2}"/></linearGradient>`,
             body,
         });
     },
