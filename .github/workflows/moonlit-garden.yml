@@ -1,0 +1,43 @@
+name: Moonlit Garden preview
+on:
+  push:
+    branches: [moonlit-garden]
+    paths:
+      - atelier.yml
+      - 'moonlit-garden/**'
+      - '.github/workflows/moonlit-garden.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    if: github.ref_name == 'moonlit-garden'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: monokernn/readme-atelier
+          ref: 37869cbb55133bd8594c068a45d77e10556b2dfb
+          path: .atelier-engine
+          persist-credentials: false
+      - name: Install pinned renderer
+        run: npm ci --omit=dev --no-audit --no-fund --prefix .atelier-engine
+      - name: Apply Moonlit Garden theme
+        run: |
+          cp moonlit-garden/garden.js .atelier-engine/dist/themes/garden.js
+          node --check .atelier-engine/dist/themes/garden.js
+      - name: Generate profile
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ATELIER_USER: ${{ github.repository_owner }}
+        run: node .atelier-engine/dist/cli.js build --config atelier.yml
+      - name: Commit preview
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md atelier
+          if ! git diff --cached --quiet; then
+            git commit -m "Render Moonlit Garden preview"
+            git push
+          fi
