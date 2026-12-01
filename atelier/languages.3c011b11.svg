@@ -11,7 +11,7 @@
 .ra-drift{animation:ra-drift 40s linear infinite alternate}
 @keyframes ra-drift{to{transform:translateX(-60px)}}
 .ra-smoke{animation:ra-smoke 5.4s ease-out infinite;opacity:0;transform-box:fill-box;transform-origin:center}
-@keyframes ra-smoke{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.30}100%{transform:translate(10px,-29px) scale(1.2);opacity:0}}
+@keyframes ra-smoke{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.18}100%{transform:translate(10px,-29px) scale(1.2);opacity:0}}
 .ra-flap{transform-box:fill-box;transform-origin:center;animation:ra-flap .35s ease-in-out infinite alternate}
 @keyframes ra-flap{to{transform:scaleX(.25)}}
 .ra-fall{animation:ra-fall .9s linear infinite}
