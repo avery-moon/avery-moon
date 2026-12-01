@@ -72,45 +72,39 @@ function moonArt(date,x,y) {
     const d=`M${x} ${y-radius} A${radius} ${radius} 0 0 ${side} ${x} ${y+radius} A${rx} ${radius} 0 0 ${term} ${x} ${y-radius}Z`;
     return `<g><title>Approximate lunar illumination: ${Math.round(k*100)}%</title><defs><radialGradient id="__lunarSurface" cx="35%" cy="30%" r="80%"><stop stop-color="#f3e9ce"/><stop offset=".66" stop-color="#d9d0b7"/><stop offset="1" stop-color="#a9a69d"/></radialGradient><clipPath id="__litMoon"><path d="${d}"/></clipPath></defs><circle cx="${x}" cy="${y}" r="36" fill="url(#__moonGlow)" opacity="${(.08+k*.45).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="${radius}" fill="#26344c" opacity=".7"/>${k>.005?`<path d="${d}" fill="url(#__lunarSurface)"/><g clip-path="url(#__litMoon)">${[[-9,-7,5],[5,-11,4],[9,5,6],[-5,11,3],[-14,3,2],[3,15,2],[-2,-1,7]].map(([dx,dy,rr],i)=>`<ellipse cx="${x+dx}" cy="${y+dy}" rx="${rr}" ry="${rr*.72}" transform="rotate(${i*23} ${x+dx} ${y+dy})" fill="#858b8c" opacity="${i===6?.15:.23}"/><path d="M${x+dx-rr*.7} ${y+dy+rr*.2}q${rr*.6} ${rr*.8} ${rr*1.3} 0" stroke="#f9efd6" stroke-width=".6" fill="none" opacity=".38"/>`).join("")}</g>`:""}</g>`;
 }
-function tree(x, y, s, r, delay, species=0, season='summer') {
-    const th = 23 + s * 30, cr = 13 + s * 15;
-    let canopy = '';
-    const cy = y - th - cr * .5;
-    const greens = SEASONS[season].leaf;
-    const kind=species%4;
-    const evergreen=kind===3;
-    const bare=season==='winter'&&!evergreen;
-    const bark=kind===2?'#bcb5a3':G.trunk;
-    const trunk = `<path d="M${x-3} ${y+3} Q${x-1} ${y-th*.5} ${x-3} ${cy} L${x+1} ${cy} Q${x+2} ${y-th*.4} ${x+4} ${y+3}Z" fill="${bark}"/><path d="M${x} ${y-th*.45} l${-cr*.65} ${-cr*.7} M${x} ${y-th*.65} l${cr*.6} ${-cr*.55}" fill="none" stroke="${bark}" stroke-width="2" stroke-linecap="round"/>`;
-    let branches="";
-    for(let j=0;j<5;j++){const sign=j%2?1:-1,yy=y-th*(.36+j*.105),xx=x+sign*cr*(.45+(j%3)*.2),ey=yy-cr*(.5+j*.06);branches+=`<path d="M${x} ${yy} Q${x+sign*cr*.28} ${yy-5} ${xx} ${ey} M${xx-sign*cr*.18} ${ey+5} l${sign*cr*.22} -7" stroke="${bark}" stroke-width="${j<2?1.5:.85}" stroke-linecap="round" fill="none" opacity=".92"/>`;}
-    const clusters = kind===1?[[-.72,.3,.52],[.72,.3,.52],[0,-.35,.85],[-.45,-.35,.6],[.45,-.35,.6],[0,.2,.7]]:kind===2?[[0,-.75,.52],[-.4,-.3,.55],[.4,-.15,.55],[0,.28,.55]]:[[ -.55,.18,.65],[.55,.22,.66],[0,-.33,.9],[-.42,-.45,.57],[.43,-.35,.59],[0,.22,.67]];
-    if(evergreen) {
-        for(let j=0;j<7;j++){
-            const yy=y-5-j*(th+cr)*.115, ww=cr*(1-j*.118), tip=yy-18;
-            let d=`M${x} ${tip}`;
-            for(let k=0;k<6;k++){const t=(k+1)/6;d+=` L${(x-ww*t*.78).toFixed(1)} ${(tip+22*t-2).toFixed(1)} L${(x-ww*t).toFixed(1)} ${(tip+22*t+1).toFixed(1)}`;}
-            d+=` Q${x-ww*.3} ${yy+2} ${x} ${yy+6} Q${x+ww*.4} ${yy+1} ${x+ww} ${yy+4}`;
-            for(let k=5;k>=0;k--){const t=k/6;d+=` L${(x+ww*t).toFixed(1)} ${(tip+22*t+1).toFixed(1)} L${(x+ww*t*.75).toFixed(1)} ${(tip+22*t-1).toFixed(1)}`;}
-            canopy+=`<path d="${d}Z" fill="${['#355345','#3e604d','#486b54','#52775b','#5d8265','#6c8c70','#7b997b'][j]}"/><path d="M${x-ww*.75} ${yy+1} Q${x-ww*.35} ${yy-2} ${x} ${yy-5}" stroke="#a6ba9a" stroke-width=".65" fill="none" opacity=".33"/>`;
-            if(season==='winter')canopy+=`<path d="M${x-ww*.55} ${yy-5} Q${x} ${yy-12} ${x+ww*.42} ${yy-5}" stroke="#c8d5d1" stroke-width="1.3" opacity=".5" fill="none"/>`;
-        }
+function tree(x,y,s,r,delay,species=0,season='summer') {
+    const kind=species%4, evergreen=kind===3, bare=season==='winter'&&!evergreen;
+    const th=25+s*30, cr=14+s*16, cy=y-th-cr*.4;
+    const greens=SEASONS[season].leaf, bark=kind===2?'#b7b3a6':'#6e5948';
+    const id='t'+Math.round((x+400)*10)+'_'+Math.round((y+400)*10)+'_'+kind;
+    let defs='', branches='', crown='';
+    const trunk=`<path d="M${x-4} ${y+2} Q${x-2} ${y-th*.55} ${x-1} ${cy-3} L${x+1} ${cy-3} Q${x+1} ${y-th*.45} ${x+4} ${y+2}Z" fill="${bark}"/><path d="M${x-2} ${y-1} Q${x-1} ${y-th*.55} ${x} ${cy}" stroke="#d1c2a4" stroke-width=".7" opacity=".32" fill="none"/>`;
+    if(!evergreen)for(let j=0;j<6;j++){const sign=j%2?1:-1, yy=y-th*(.38+j*.085), xx=x+sign*cr*(.40+(j%3)*.17), ey=yy-cr*(.55+j*.05); branches+=`<path d="M${x} ${yy} Q${x+sign*cr*.23} ${yy-6} ${xx} ${ey} M${xx-sign*cr*.16} ${ey+6} l${sign*cr*.18} -8" stroke="${bark}" stroke-width="${j<2?1.6:.85}" stroke-linecap="round" fill="none"/>`;}
+    if(kind===2)for(let j=0;j<5;j++)branches+=`<path d="M${x-2} ${y-5-j*5}h3.8" stroke="#68645c" stroke-width=".85"/>`;
+    function tuft(cx,yy,rx,ry,j,colors) {
+        const key=id+'_'+j;
+        defs+=`<radialGradient id="${key}" cx="32%" cy="23%" r="85%"><stop stop-color="${colors[3]}"/><stop offset=".42" stop-color="${colors[2]}"/><stop offset=".8" stop-color="${colors[1]}"/><stop offset="1" stop-color="${colors[0]}"/></radialGradient>`;
+        const pts=Array.from({length:18},(_,i)=>{const a=i*Math.PI/9, k=r.range(.87,1.08);return [cx+Math.cos(a)*rx*k,yy+Math.sin(a)*ry*k]});
+        const mid=(a,b)=>((a[0]+b[0])/2).toFixed(1)+' '+((a[1]+b[1])/2).toFixed(1);
+        const d='M'+mid(pts[17],pts[0])+pts.map((p,i)=>' Q'+p.map(v=>v.toFixed(1)).join(' ')+' '+mid(p,pts[(i+1)%18])).join('')+'Z';
+        return `<path d="${d}" fill="url(#${key})"/>`;
     }
-    if(bare){for(let j=0;j<7;j++){const sign=j%2?1:-1, yy=y-th*.35-j*th*.085, xx=x+sign*cr*(.45+(j%3)*.18);canopy+=`<path d="M${x} ${yy} Q${x+sign*cr*.3} ${yy-8} ${xx} ${yy-20} m${-sign*cr*.2} 7 l${sign*2} -9" stroke="${bark}" stroke-width="${j<2?1.7:1.05}" fill="none" stroke-linecap="round"/>`;}}
-    if(!evergreen&&!bare)
-    clusters.forEach(([dx,dy,k],i)=>{
-        const cx=x+dx*cr, yy=cy+dy*cr, rr=cr*k;
-        const pts=Array.from({length:18},(_,j)=>{
-            const a=j*Math.PI/9, rad=rr*r.range(.87,1.1);
-            return [(cx+Math.cos(a)*rad).toFixed(1),(yy+Math.sin(a)*rad*(kind===2?1.18:.86)).toFixed(1)];
-        });
-        const d=pts.map((p,j)=>{const prev=pts[(j+17)%18];return (j===0?'M':'Q'+prev.join(' ')+' ')+((+prev[0]+ +p[0])/2).toFixed(1)+' '+((+prev[1]+ +p[1])/2).toFixed(1)}).join(' ')+' Q'+pts[17].join(' ')+' '+((+pts[17][0]+ +pts[0][0])/2).toFixed(1)+' '+((+pts[17][1]+ +pts[0][1])/2).toFixed(1)+'Z';
-        canopy+=`<path d="${d}" fill="${greens[Math.min(3,Math.floor(i/2))]}"/><path d="${d}" fill="none" stroke="#c3d0b4" stroke-width=".45" opacity=".28"/>`;
-        for(let j=0;j<15;j++){const a=r.range(0,6.28),rad=r.range(.1,.83)*rr;const lx=cx+Math.cos(a)*rad,ly=yy+Math.sin(a)*rad*.8;canopy+=`<g transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)}) rotate(${Math.round(a*57.3)})"><path d="M0 0Q2 -2 4 0Q2 2 0 0Z" fill="${greens[(j+i)%4]}" stroke="#d3d7b1" stroke-width=".3" opacity=".76"/><path d="M0 0h3.2" stroke="#4f5543" stroke-width=".35" opacity=".4"/></g>`;}
-    });
-    if(kind===1&&!bare){for(let j=0;j<11;j++){const dx=(j-5)*cr*.19;canopy+=`<path d="M${x+dx} ${cy-4} q${dx*.15} 10 ${dx*.2} ${12+Math.abs(dx)*.5}" stroke="${greens[2]}" stroke-width="1.4" opacity=".8" fill="none" stroke-linecap="round"/>`;}}
-    if(kind===2)for(let j=0;j<5;j++)canopy+=`<path d="M${x-2} ${y-6-j*5}h4" stroke="#686964" stroke-width=".9"/>`;
-    return `<g><ellipse cx="${x+3}" cy="${y+2}" rx="${cr*.62}" ry="${cr*.15}" fill="#263b36" opacity=".16"/><g class="__sway" style="animation-delay:-${delay.toFixed(2)}s">${trunk}${branches}${canopy}</g></g>`;
+    if(evergreen){
+        const colors=['#2c493d','#3d624e','#597b5d','#83a17b'];
+        for(let j=0;j<7;j++){
+            const yy=y-9-j*(th+cr)*.115, ww=cr*(1-j*.125);
+            const key=id+'_pine'+j;
+            defs+=`<linearGradient id="${key}" x1="0" x2="1" y1="0" y2=".45"><stop stop-color="${colors[2]}"/><stop offset=".4" stop-color="${colors[1]}"/><stop offset="1" stop-color="${colors[0]}"/></linearGradient>`;
+            const tip=yy-19, a=ww*.9,b=ww*1.04;
+            crown+=`<path d="M${x} ${tip} Q${x-a*.3} ${yy-6} ${x-a} ${yy+1} Q${x-a*.8} ${yy+2} ${x-b} ${yy+4} Q${x-a*.45} ${yy+7} ${x-2} ${yy+4} Q${x+a*.4} ${yy+8} ${x+b} ${yy+4} Q${x+a*.8} ${yy+1} ${x+a} ${yy-1} Q${x+a*.3} ${yy-9} ${x} ${tip}Z" fill="url(#${key})"/><path d="M${x-a*.78} ${yy+1} Q${x-a*.35} ${yy-3} ${x} ${yy-9}" stroke="${colors[3]}" stroke-width=".65" fill="none" opacity=".45"/>`;
+            if(season==='winter')crown+=`<path d="M${x-a*.5} ${yy-3} Q${x} ${yy-10} ${x+a*.42} ${yy-3}" fill="none" stroke="#c8d5d1" stroke-width="1.2" opacity=".5"/>`;
+        }
+    } else if(!bare){
+        const clusters=kind===1?[[-.7,.05,.64,.72],[.68,.05,.64,.72],[0,-.5,.9,.68],[-.5,.3,.48,.85],[.5,.3,.48,.88],[0,-.08,.88,.72]]:kind===2?[[0,-.74,.55,.76],[-.42,-.29,.55,.72],[.43,-.15,.55,.75],[0,.3,.65,.67],[0,-.34,.65,.8]]:[[-.6,.1,.76,.7],[.58,.15,.76,.71],[0,-.5,.9,.75],[-.47,-.36,.65,.68],[.52,-.3,.64,.67],[0,.06,.93,.76]];
+        clusters.forEach(([dx,dy,rx,ry],j)=>{crown+=tuft(x+dx*cr,cy+dy*cr,rx*cr,ry*cr,j,greens)});
+        if(kind===1)for(let j=0;j<9;j++){const dx=(j-4)*cr*.19,yy=cy+cr*.15;crown+=`<path d="M${x+dx} ${yy} q${dx*.12} 8 ${dx*.22} ${9+Math.abs(dx)*.48}" stroke="${greens[j%2+1]}" stroke-width="1.4" opacity=".85" fill="none" stroke-linecap="round"/>`;}
+    }
+    return `<g><defs>${defs}</defs><ellipse cx="${x+4}" cy="${y+2}" rx="${cr*.8}" ry="${cr*.19}" fill="#243c35" opacity=".19"/><g class="__sway" style="animation-delay:-${delay.toFixed(2)}s">${trunk}${branches}${crown}</g></g>`;
 }
 function paper(c, w, h, title, inner) {
     return {
@@ -217,8 +211,8 @@ export const garden = {
         const butterflies = bfly('bf1', [[CX - 150, CY - 70], [CX - 60, CY - 130], [CX + 60, CY - 60], [CX + 170, CY - 100], [CX + 20, CY - 150], [CX - 150, CY - 70]], c.accent, 16) +
             bfly('bf2', [[CX + 130, CY - 120], [CX + 20, CY - 70], [CX - 110, CY - 140], [CX - 30, CY - 90], [CX + 200, CY - 70], [CX + 130, CY - 120]], '#f4d48b', 21);
         const riverEndY = CY + RY*Math.sqrt(1-((fx+5-CX)/RX)**2);
-        const riverD = `M${CX+27} ${topY(CX+27)-1} C${CX+62} ${CY-34} ${CX+86} ${CY-15} ${CX+69} ${CY-9} S${CX+83} ${CY+6} ${CX+113} ${CY+1} S${fx-3} ${CY+5} ${fx+5} ${riverEndY+2}`;
-        const stream = `<path d="${riverD}" stroke="#91aab4" stroke-width="9.5" fill="none"/><path d="${riverD}" stroke="#a4c0cb" stroke-width="6.8" fill="none"/><path d="${riverD}" stroke="#dbe5df" stroke-width="1" stroke-dasharray="7 13" class="__fall" fill="none" opacity=".42"/>`;
+        const riverD = `M${CX+75} ${topY(CX+75)-1} C${CX+94} ${CY-27} ${CX+89} ${CY-12} ${CX+88} ${CY-8} S${CX+92} ${CY+6} ${CX+113} ${CY+1} S${fx-3} ${CY+5} ${fx+5} ${riverEndY+2}`;
+        const stream = `<path d="${riverD}" stroke="#91aab4" stroke-width="8.5" fill="none"/><path d="${riverD}" stroke="#a4c0cb" stroke-width="6.8" fill="none"/><path d="${riverD}" stroke="#dbe5df" stroke-width="1" stroke-dasharray="7 13" class="__fall" fill="none" opacity=".42"/>`;
         const island = `<g class="__bob">` +
             fall +
             `<path d="${under}" fill="${G.dirt}"/>` + strata + roots +
