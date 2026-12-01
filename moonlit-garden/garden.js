@@ -65,9 +65,9 @@ function paper(c, w, h, title, inner) {
         css: css(c.accent),
         radius: 20,
         body: `<rect width="${w}" height="${h}" fill="${G.paper}"/>` +
-            `<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="19" stroke="${G.edge}" stroke-width="2"/>` +
+            `<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="19" stroke="${G.edge}" stroke-width="1"/>` +
             `<g transform="translate(${w - 46} 14)"><path d="M0 22C2 8 14 0 30 2 28 16 16 24 0 22Z" fill="${G.grass}"/><path d="M2 21C10 14 18 9 27 5" stroke="${G.grassD}" stroke-width="1.4" fill="none"/></g>` +
-            (title ? `<text x="24" y="42" class="__h" style="font-size:21px">${esc(title)}</text>` : '') +
+            (title ? `<text x="28" y="38" class="__h" style="font-size:19px">${esc(title)}</text>` : '') +
             inner,
     };
 }
@@ -82,16 +82,16 @@ export const garden = {
         const H = 340;
         const r = rng(p.login + 'garden');
         const CX = 610;
-        const CY = 214;
+        const CY = 194;
         const RX = 187;
         const RY = 37;
         const topY = (x) => CY - RY * Math.sqrt(Math.max(0, 1 - ((x - CX) / RX) ** 2));
         let cloudsSvg = '';
-        for (let i = 0; i < 5; i++) {
-            const x = r.range(0, W);
+        for (let i = 0; i < 3; i++) {
+            const x = r.range(490, W-45);
             const y = r.range(30, 150);
             const s = r.range(0.6, 1.2);
-            cloudsSvg += `<g class="__drift" style="animation-delay:-${r.range(0, 30).toFixed(1)}s" fill="#aebbcf" opacity=".18"><ellipse cx="${x}" cy="${y}" rx="${34 * s}" ry="${12 * s}"/><circle cx="${x - 10 * s}" cy="${y - 8 * s}" r="${13 * s}"/><circle cx="${x + 12 * s}" cy="${y - 10 * s}" r="${16 * s}"/></g>`;
+            cloudsSvg += `<g class="__drift" style="animation-delay:-${r.range(0, 30).toFixed(1)}s" fill="#aebbcf" opacity=".10"><ellipse cx="${x}" cy="${y}" rx="${34 * s}" ry="${12 * s}"/><circle cx="${x - 10 * s}" cy="${y - 8 * s}" r="${13 * s}"/><circle cx="${x + 12 * s}" cy="${y - 10 * s}" r="${16 * s}"/></g>`;
         }
         // underside of the island
         let under = `M${CX - RX} ${CY}`;
@@ -168,22 +168,22 @@ export const garden = {
             `<path d="M${CX - RX} ${CY} A${RX} ${RY} 0 0 0 ${CX + RX} ${CY} L${CX + RX - 4} ${CY + 10} A${RX - 4} ${RY} 0 0 1 ${CX - RX + 4} ${CY + 10}Z" fill="${G.grassD}"/>` +
             meadow + house + trees + flowers +
             `</g>`;
-        const size = fitSize(c.name, 56, 400, FR, 24);
-        let text = `<text x="36" y="58" class="__s __soft" style="font-size:11.5px;letter-spacing:.06em">+ THE GARDEN OF @${esc(p.login.toUpperCase())}</text>`;
-        text += `<text x="34" y="118" class="__h" style="font-size:${size}px">${esc(c.name)}</text>`;
-        let ty = 152;
+        const size = fitSize(c.name, 48, 365, FR, 24);
+        let text = "";
+        text += `<text x="42" y="135" class="__h" style="font-size:${size}px">${esc(c.name)}</text>`;
+        let ty = 170;
         for (const l of wrap(c.tagline, 38, 2)) {
-            text += `<text x="36" y="${ty}" class="__n" style="font-size:18px;fill:${G.soft}">${esc(l)}</text>`;
-            ty += 24;
+            text += `<text x="44" y="${ty}" class="__n" style="font-size:16px;fill:${G.soft}">${esc(l)}</text>`;
+            ty += 22;
         }
         ty += 6;
         c.about.slice(0, 3).forEach((l) => {
             text += `<text x="36" y="${ty}" class="__s" style="font-size:12.5px">${flowerDot()} ${esc(truncate(l, 50))}</text>`;
             ty += 19;
         });
-        const chip = `${treeCount} trees · ${grouped(fcount)} flowers · ${p.streak.longest}-day streak`;
-        const cw = chip.length * 6.4 + 28;
-        text += `<rect x="34" y="${H - 52}" width="${cw}" height="28" rx="14" fill="#263247" opacity=".85" stroke="${G.edge}"/><text x="48" y="${H - 34}" class="__s" style="font-size:11.5px">${esc(chip)}</text>`;
+        const chip = `${treeCount} trees · ${grouped(fcount)} flowers`;
+        
+        text += `<text x="44" y="${ty+22}" class="__s __soft" style="font-size:11px">${esc(chip)}</text>`;
         const body = `<rect width="${W}" height="${H}" fill="url(#__sky)"/>` +
             `<circle cx="${W - 70}" cy="64" r="48" fill="url(#__moonGlow)"/><circle cx="${W - 70}" cy="64" r="28" fill="#f6e8c7"/><circle cx="${W - 60}" cy="54" r="27" fill="#202c43"/>` +
             Array.from({length: 26}, (_, i) => `<circle cx="${410 + (i * 83 % 405)}" cy="${12 + (i * 37 % 116)}" r="${i % 5 === 0 ? 1.2 : .65}" fill="#eee6d5" opacity=".55"/>`).join("") + cloudsSvg + island + butterflies + text;
@@ -200,7 +200,7 @@ export const garden = {
         let inner = '';
         statRows(c).forEach((s, i) => {
             const x = 28 + (i % 2) * 188;
-            const y = 98 + Math.floor(i / 2) * 50;
+            const y = 91 + Math.floor(i / 2) * 52;
             inner += `<g class="__grow" style="animation-delay:${i * 0.08}s">${flower(x + 8, y - 10, 3.6, cols[i])}</g>`;
             inner += `<text x="${x + 24}" y="${y}" class="__n" style="font-size:26px">${grouped(s.value)}</text>`;
             inner += `<text x="${x + 25}" y="${y + 16}" class="__s __soft" style="font-size:10.5px">${esc(s.label)}</text>`;
@@ -213,8 +213,8 @@ export const garden = {
         let defs = `<g id="__fl">${[0, 1, 2, 3, 4].map((i) => { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; return `<circle cx="${(Math.cos(a) * 3.4).toFixed(2)}" cy="${(Math.sin(a) * 3.4).toFixed(2)}" r="2.8"/>`; }).join('')}<circle r="2" fill="#e6c17b"/></g>`;
         let inner = langs.length ? '' : `<text x="24" y="90" class="__s __soft">Nothing planted yet</text>`;
         langs.forEach((l, i) => {
-            const y = 80 + i * 25;
-            const k = l.pct > 0 ? Math.max(1, Math.round((l.pct / max) * 12)) : 0;
+            const y = 83 + i * 25;
+            const k = l.pct >= .05 ? Math.max(1, Math.round((l.pct / max) * 12)) : 0;
             inner += `<text x="24" y="${y + 4}" class="__s" style="font-size:12.5px">${esc(truncate(l.name, 14))}</text>`;
             inner += `<line x1="134" x2="${134 + 12 * 16}" y1="${y + 6}" y2="${y + 6}" stroke="${G.edge}" stroke-width="2" stroke-linecap="round"/>`;
             for (let j = 0; j < k; j++)
@@ -284,8 +284,8 @@ export const garden = {
         return card(w, 36, s.kind, {
             fonts: ['sans400'],
             css: `.__t{${font('sans400', 12.5)};fill:#eee6d5}`,
-            body: `<rect x="1" y="1" width="${w - 2}" height="34" rx="17" fill="${G.grassD}" stroke="#557961" stroke-width="2"/>` +
-                `<path d="M10 9C16 5 ${w / 2} 4 ${w - 16} 8" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round" fill="none"/>` +
+            body: `<rect x="1" y="1" width="${w - 2}" height="34" rx="8" fill="#263247" stroke="#526475" stroke-width="1"/>` +
+                `` +
                 iconPath(icon, 15, 10, 16, 'fill="#eee6d5"') +
                 `<text x="41" y="22.5" class="__t">${esc(text)}</text>`,
         });
