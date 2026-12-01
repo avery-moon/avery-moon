@@ -118,7 +118,7 @@ export const garden = {
         let roots = '';
         for (let i = 0; i < 6; i++) {
             const x = r.range(CX - 150, CX + 150);
-            roots += `<path d="M${x.toFixed(0)} ${CY + 60} q${r.range(-12, 12).toFixed(0)} ${r.range(30, 60).toFixed(0)} ${r.range(-6, 6).toFixed(0)} ${r.range(50, 90).toFixed(0)}" stroke="${G.grassD}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>`;
+            roots += `<path d="M${x.toFixed(0)} ${CY + 39} q${r.range(-12, 12).toFixed(0)} ${r.range(12, 24).toFixed(0)} ${r.range(-6, 6).toFixed(0)} ${r.range(30, 60).toFixed(0)}" stroke="${G.grassD}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>`;
         }
         // trees from featured repos
         const repos = p.repos.slice(0, 6);
@@ -236,7 +236,7 @@ export const garden = {
             inner += `<use href="#__g${d.level}" x="${26 + Math.floor(i / 7) * 15}" y="${62 + (i % 7) * 15}"/>`;
         });
         const line = c.p.calendar.length
-            ? `${grouped(c.p.stats.contributions)} contributions this year · in bloom for ${days(c.p.streak.current)} · longest bloom ${days(c.p.streak.longest)}`
+            ? `${grouped(c.p.stats.contributions)} contributions this year`
             : 'the contribution garden needs a GitHub token to grow';
         inner += `<text x="28" y="196" class="__s" style="font-size:12.5px;fill:${G.soft}">${esc(line)}</text>`;
         const pp = paper(c, W, 222, 'Seasons, last twelve months', inner);
@@ -247,7 +247,7 @@ export const garden = {
         const s = 0.25 + 0.75 * Math.sqrt(r.stars / maxS);
         let inner = `<g transform="translate(36 ${78}) scale(.62)">${tree(0, 0, s, rng(r.name), 0)}</g>`;
         inner += `<text x="64" y="44" class="__h" style="font-size:${fitSize(r.name, 19, 290, FR, 12)}px">${esc(truncate(r.name, 30))}</text>`;
-        wrap(r.description || 'No description yet.', 44, 2).forEach((l, i) => {
+        wrap(({ "averymoon.co": "Professional portfolio, research and writing.", "beyond-the-burn": "Interactive documentary on wildfire smoke and its far-reaching effects.", "themoonaswesawit": "A visual exploration of the Moon." })[r.name] || r.description || "Project in development.", 44, 2).forEach((l, i) => {
             inner += `<text x="64" y="${68 + i * 16}" class="__s __soft" style="font-size:11.5px">${esc(l)}</text>`;
         });
         let x = 64;
@@ -301,7 +301,7 @@ export const garden = {
         const body = `<rect width="${W}" height="84" fill="url(#__sky)"/>` +
             `<path d="M0 58Q120 44 260 56T540 54T840 52V84H0Z" fill="${G.grass}"/><path d="M0 66Q160 58 320 66T640 64T840 66V84H0Z" fill="${G.grassD}"/>` +
             fl +
-            `<text x="${W / 2}" y="32" text-anchor="middle" class="__h" style="font-size:15px">tended daily by Readme Atelier · ${updatedLabel(c.p.fetchedAt)}</text>`;
+            `<text x="${W / 2}" y="32" text-anchor="middle" class="__h" style="font-size:11px">tended daily by Readme Atelier · ${updatedLabel(c.p.fetchedAt)}</text>`;
         return card(W, 84, 'Footer', {
             fonts: ['fraunces700i'],
             css: css(c.accent),
