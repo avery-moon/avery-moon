@@ -186,7 +186,7 @@ export const garden = {
         text += `<text x="44" y="${ty+22}" class="__s __soft" style="font-size:11px">${esc(chip)}</text>`;
         const body = `<rect width="${W}" height="${H}" fill="url(#__sky)"/>` +
             `<circle cx="${W - 70}" cy="64" r="48" fill="url(#__moonGlow)"/><circle cx="${W - 70}" cy="64" r="28" fill="#f6e8c7"/><circle cx="${W - 60}" cy="54" r="27" fill="#202c43"/>` +
-            Array.from({length: 26}, (_, i) => `<circle cx="${410 + (i * 83 % 405)}" cy="${12 + (i * 37 % 116)}" r="${i % 5 === 0 ? 1.2 : .65}" fill="#eee6d5" opacity=".55"/>`).join("") + cloudsSvg + island + butterflies + text;
+            Array.from({length: 48}, (_, i) => { const x = 18 + (i * 83 % (W - 36)); const y = 12 + (i * 37 % (x < 405 ? 78 : 116)); return `<circle cx="${x}" cy="${y}" r="${i % 7 === 0 ? 1.2 : .65}" fill="#eee6d5" opacity="${i % 3 === 0 ? .38 : .55}"/>`; }).join("") + cloudsSvg + island + butterflies + text;
         return card(W, H, `${c.name} · GitHub profile`, {
             fonts: FONTS,
             css: css(c.accent),
