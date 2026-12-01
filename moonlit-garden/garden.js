@@ -70,12 +70,12 @@ function moonArt(date,x,y) {
     const waxing=phase<.5, side=waxing?1:0, rx=Math.max(.001,Math.abs(Math.cos(phase*2*Math.PI))*radius);
     const term=k<.5?1-side:side;
     const d=`M${x} ${y-radius} A${radius} ${radius} 0 0 ${side} ${x} ${y+radius} A${rx} ${radius} 0 0 ${term} ${x} ${y-radius}Z`;
-    return `<g><title>Approximate lunar illumination: ${Math.round(k*100)}%</title><defs><radialGradient id="__lunarSurface" cx="35%" cy="30%" r="80%"><stop stop-color="#f3e9ce"/><stop offset=".66" stop-color="#d9d0b7"/><stop offset="1" stop-color="#a9a69d"/></radialGradient><clipPath id="__litMoon"><path d="${d}"/></clipPath></defs><circle cx="${x}" cy="${y}" r="36" fill="url(#__moonGlow)" opacity="${(.08+k*.45).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="${radius}" fill="#26344c" opacity=".7"/>${k>.005?`<path d="${d}" fill="url(#__lunarSurface)"/><g clip-path="url(#__litMoon)">${[[-9,-7,5],[5,-11,4],[9,5,6],[-5,11,3],[-14,3,2],[3,15,2],[-2,-1,7]].map(([dx,dy,rr],i)=>`<ellipse cx="${x+dx}" cy="${y+dy}" rx="${rr}" ry="${rr*.72}" transform="rotate(${i*23} ${x+dx} ${y+dy})" fill="#858b8c" opacity="${i===6?.15:.23}"/><path d="M${x+dx-rr*.7} ${y+dy+rr*.2}q${rr*.6} ${rr*.8} ${rr*1.3} 0" stroke="#f9efd6" stroke-width=".6" fill="none" opacity=".38"/>`).join("")}</g>`:""}</g>`;
+    return `<g><title>Approximate lunar illumination: ${Math.round(k*100)}%</title><defs><radialGradient id="__lunarSurface" cx="35%" cy="30%" r="80%"><stop stop-color="#eae3d2"/><stop offset=".66" stop-color="#c8c3b4"/><stop offset="1" stop-color="#96999b"/></radialGradient><clipPath id="__litMoon"><path d="${d}"/></clipPath></defs><circle cx="${x}" cy="${y}" r="36" fill="url(#__moonGlow)" opacity="${(.08+k*.45).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="${radius}" fill="#26344c" opacity=".7"/>${k>.005?`<path d="${d}" fill="url(#__lunarSurface)"/><g clip-path="url(#__litMoon)">${[[-9,-7,5],[5,-11,4],[9,5,6],[-5,11,3],[-14,3,2],[3,15,2],[-2,-1,7]].map(([dx,dy,rr],i)=>`<ellipse cx="${x+dx}" cy="${y+dy}" rx="${rr}" ry="${rr*.72}" transform="rotate(${i*23} ${x+dx} ${y+dy})" fill="#777e87" opacity="${i===6?.19:.22}"/><path d="M${x+dx-rr*.7} ${y+dy+rr*.2}q${rr*.6} ${rr*.8} ${rr*1.3} 0" stroke="#f9efd6" stroke-width=".6" fill="none" opacity=".19"/>`).join("")}${Array.from({length:32},(_,i)=>{const a=i*2.399963,rr=radius*.82*Math.sqrt((i+.5)/32),xx=x+rr*Math.cos(a),yy=y+rr*Math.sin(a);return `<circle cx="${xx.toFixed(2)}" cy="${yy.toFixed(2)}" r="${i%5===0?1.2:.65}" fill="#85878a" opacity=".17"/>`;}).join("")}</g>`:""}</g>`;
 }
 function tree(x,y,s,r,delay,species=0,season='summer') {
     const kind=species%4, evergreen=kind===3, bare=season==='winter'&&!evergreen;
     const th=25+s*30, cr=14+s*16, cy=y-th-cr*.4;
-    const greens=SEASONS[season].leaf, bark=kind===2?'#b7b3a6':'#6e5948';
+    const greens=season==='autumn'?[['#68503c','#957043','#b59259','#c8ad76'],['#596347','#7d8050','#a3a16a','#c1b77d'],['#794c3d','#a16d50','#bc8562','#d2a17b'],SEASONS[season].leaf][kind]:SEASONS[season].leaf, bark=kind===2?'#b7b3a6':'#6e5948';
     const id='t'+Math.round((x+400)*10)+'_'+Math.round((y+400)*10)+'_'+kind;
     let defs='', branches='', crown='';
     const trunk=`<path d="M${x-4} ${y+2} Q${x-2} ${y-th*.55} ${x-1} ${cy-3} L${x+1} ${cy-3} Q${x+1} ${y-th*.45} ${x+4} ${y+2}Z" fill="${bark}"/><path d="M${x-2} ${y-1} Q${x-1} ${y-th*.55} ${x} ${cy}" stroke="#d1c2a4" stroke-width=".7" opacity=".32" fill="none"/>`;
@@ -87,7 +87,7 @@ function tree(x,y,s,r,delay,species=0,season='summer') {
         const pts=Array.from({length:18},(_,i)=>{const a=i*Math.PI/9, k=r.range(.87,1.08);return [cx+Math.cos(a)*rx*k,yy+Math.sin(a)*ry*k]});
         const mid=(a,b)=>((a[0]+b[0])/2).toFixed(1)+' '+((a[1]+b[1])/2).toFixed(1);
         const d='M'+mid(pts[17],pts[0])+pts.map((p,i)=>' Q'+p.map(v=>v.toFixed(1)).join(' ')+' '+mid(p,pts[(i+1)%18])).join('')+'Z';
-        return `<path d="${d}" fill="url(#${key})"/>`;
+        return `<path d="${d}" fill="url(#${key})"/>`+Array.from({length:5},(_,i)=>{const a=i*1.25+.3,xx=cx+Math.cos(a)*rx*.48,yy2=yy+Math.sin(a)*ry*.42;return `<ellipse cx="${xx}" cy="${yy2}" rx="${rx*.28}" ry="${ry*.25}" fill="url(#${key})" opacity=".48"/>`;}).join("");
     }
     if(evergreen){
         const colors=['#2c493d','#3d624e','#597b5d','#83a17b'];
@@ -155,7 +155,7 @@ export const garden = {
         const tex = rng(p.login + 'stone-grain');
         for(let i=0;i<36;i++){
             const x=tex.range(CX-RX,CX+RX), y=tex.range(CY+5,CY+112), w=tex.range(10,46), h=tex.range(5,24);
-            strata+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} l${(w*.65).toFixed(1)} ${(-h*.4).toFixed(1)} l${(w*.35).toFixed(1)} ${h.toFixed(1)} l${(-w*.6).toFixed(1)} ${(h*.45).toFixed(1)}Z" fill="${tex.pick(['#594f49','#8c7965','#a18e75','#63574e'])}" opacity=".37" stroke="#504843" stroke-width=".5"/>`;
+            strata+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} l${(w*.65).toFixed(1)} ${(-h*.4).toFixed(1)} l${(w*.35).toFixed(1)} ${h.toFixed(1)} l${(-w*.6).toFixed(1)} ${(h*.45).toFixed(1)}Z" fill="${tex.pick(['#594f49','#8c7965','#a18e75','#63574e'])}" opacity=".23" stroke="#504843" stroke-width=".35"/>`;
         }
         strata=`<clipPath id="__rockclip"><path d="${under}"/></clipPath><g clip-path="url(#__rockclip)">${strata}</g>`;
         let meadow = '';
@@ -175,7 +175,7 @@ export const garden = {
         let trees = '';
         let planted=0;
         // Stable landscape plan; repository count and stars still affect growth.
-        const plots=[[-137,0,.53],[-19,-4,.58],[57,-5,.45],[151,-1,.56],[-166,13,.32],[28,17,.35],[110,17,.32]];
+        const plots=[[-154,3,.43],[0,-6,.57],[65,-4,.43],[150,-1,.53],[-170,15,.29],[29,17,.35],[110,17,.32]];
         for (let i=0;i<treeCount;i++) {
             const [dx,dy,base]=plots[i];
             const x=CX+dx, y=topY(x)+12+dy;
@@ -192,12 +192,12 @@ export const garden = {
             const y = r.range(Math.max(yTop,CY+5), CY + RY*Math.sqrt(Math.max(0,1-((x-CX)/RX)**2))-5);
             flowers += `<g class="__grow" style="animation-delay:${(0.3 + i * 0.03).toFixed(2)}s"><line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y + 6).toFixed(1)}" stroke="${G.grassD}" stroke-width="1.2"/>${seasonalFlower(+x.toFixed(1), +y.toFixed(1), r.range(1.8, 2.8), r.pick(palette.flowers), season,i)}</g>`;
         }
-        const hx = CX - 91;
+        const hx = CX - 92;
         const hy = topY(hx) + 18;
-        const house = `<g transform="translate(${hx} ${hy}) scale(1.32) translate(${-hx} ${-hy})"><rect x="${hx - 22}" y="${hy - 30}" width="44" height="30" rx="2" fill="#c9c1ac" stroke="${G.dirtD}" stroke-width="1.5"/>` +
-            `<g stroke="#766d66" stroke-width=".65" opacity=".45"><path d="M${hx-20} ${hy-24}h16m12 0h11M${hx-20} ${hy-16}h5m13 0h21M${hx-20} ${hy-8}h22m10 0h7M${hx-12} ${hy-24}v-5m18 5v-5m-24 13v8m18-8v8"/></g>` + `<path d="M${hx - 29} ${hy - 28}L${hx} ${hy - 52}L${hx + 29} ${hy - 28}Z" fill="#596273" stroke="${G.dirtD}" stroke-width="1.5" stroke-linejoin="round"/>` +
-            `<path d="M${hx-19} ${hy-36}h38m-29 -7h20" stroke="#9aabb8" stroke-width=".8" opacity=".45"/>` + `<rect x="${hx + 10}" y="${hy - 56}" width="7" height="14" fill="#795d58"/>` +
-            `<path d="M${hx-18} ${hy-28}V${hy-3} M${hx+18} ${hy-28}V${hy-3} M${hx-22} ${hy-25}H${hx+22} M${hx-18} ${hy-28}l9 10 M${hx+18} ${hy-28}l-9 10" stroke="#67534a" stroke-width="1.7" fill="none"/><path d="M${hx-11} ${hy-29} L${hx-11} ${hy-43} L${hx} ${hy-58} L${hx+11} ${hy-43} L${hx+11} ${hy-29}Z" fill="#c9c1ac" stroke="#62534c" stroke-width="1.3"/><path d="M${hx-11} ${hy-30}h22 M${hx-10} ${hy-42}l10 -13 10 13 M${hx-10} ${hy-41}v12 M${hx+10} ${hy-41}v12" fill="none" stroke="#67534a" stroke-width="1.2"/><path d="M${hx-14} ${hy-42}L${hx} ${hy-64}L${hx+14} ${hy-42}" fill="none" stroke="#4e5666" stroke-width="3" stroke-linejoin="round"/><rect class="__window" x="${hx-4}" y="${hy-44}" width="8" height="10" rx="1" fill="#f4d48b"/><path d="M${hx} ${hy-44}v10 M${hx-4} ${hy-39}h8" stroke="#8b7459" stroke-width=".8"/><rect class="__window" x="${hx - 15}" y="${hy - 22}" width="11" height="10" rx="1" fill="#f4d48b"/><path d="M${hx+22} ${hy-30}l8 -5v29l-8 6Z" fill="#a39d8d" stroke="#655b55" stroke-width=".9"/><path d="M${hx+20} ${hy-29}l9 -7 -7 -4Z" fill="#485262"/><rect class="__window" x="${hx-1}" y="${hy-21}" width="4" height="8" fill="#e7c68b"/><rect x="${hx + 4}" y="${hy - 18}" width="10" height="18" rx="1" fill="${G.trunk}"/>` +
+        const house = `<g transform="translate(${hx} ${hy}) scale(1.32) translate(${-hx} ${-hy})"><rect x="${hx - 22}" y="${hy - 30}" width="44" height="30" rx="2" fill="url(#__cottageWall)" stroke="${G.dirtD}" stroke-width="1.2"/>` +
+            `<g stroke="#766d66" stroke-width=".65" opacity=".45"><path d="M${hx-20} ${hy-24}h16m12 0h11M${hx-20} ${hy-16}h5m13 0h21M${hx-20} ${hy-8}h22m10 0h7M${hx-12} ${hy-24}v-5m18 5v-5m-24 13v8m18-8v8"/></g>` + `<path d="M${hx - 29} ${hy - 28}L${hx} ${hy - 52}L${hx + 29} ${hy - 28}Z" fill="url(#__roofMaterial)" stroke="${G.dirtD}" stroke-width="1.5" stroke-linejoin="round"/>` +
+            `<g stroke="#afbbc1" stroke-width=".55" opacity=".37" fill="none">${Array.from({length:5},(_,j)=>{const yy=hy-30-j*4,ww=25-j*4.3;return `<path d="M${hx-ww} ${yy}h${ww*2}"/>`+Array.from({length:Math.max(1,Math.floor(ww/4))},(_,k)=>{const xx=hx-ww+4+k*8+(j%2)*3;return `<path d="M${xx} ${yy}l-1 -3"/>`;}).join("");}).join("")}</g>` + `<rect x="${hx + 10}" y="${hy - 56}" width="7" height="14" fill="#795d58"/>` +
+            `<path d="M${hx-18} ${hy-28}V${hy-3} M${hx+18} ${hy-28}V${hy-3} M${hx-22} ${hy-25}H${hx+22} M${hx-18} ${hy-28}l9 10 M${hx+18} ${hy-28}l-9 10" stroke="#67534a" stroke-width="1.7" fill="none"/><path d="M${hx-11} ${hy-29} L${hx-11} ${hy-43} L${hx} ${hy-58} L${hx+11} ${hy-43} L${hx+11} ${hy-29}Z" fill="#c9c1ac" stroke="#62534c" stroke-width="1.3"/><path d="M${hx-11} ${hy-30}h22 M${hx-10} ${hy-42}l10 -13 10 13 M${hx-10} ${hy-41}v12 M${hx+10} ${hy-41}v12" fill="none" stroke="#67534a" stroke-width="1.2"/><path d="M${hx-14} ${hy-42}L${hx} ${hy-64}L${hx+14} ${hy-42}" fill="none" stroke="#4e5666" stroke-width="3" stroke-linejoin="round"/><rect class="__window" x="${hx-4}" y="${hy-44}" width="8" height="10" rx="1" fill="#f4d48b"/><path d="M${hx} ${hy-44}v10 M${hx-4} ${hy-39}h8" stroke="#8b7459" stroke-width=".8"/><rect class="__window" x="${hx - 15}" y="${hy - 22}" width="11" height="10" rx="1" fill="#f4d48b"/><path d="M${hx+22} ${hy-30}l8 -5v29l-8 6Z" fill="#8f8d82" stroke="#655b55" stroke-width=".9"/><path d="M${hx+20} ${hy-29}l9 -7 -7 -4Z" fill="#485262"/><rect class="__window" x="${hx-1}" y="${hy-21}" width="4" height="8" fill="#e7c68b"/><rect x="${hx + 4}" y="${hy - 18}" width="10" height="18" rx="1" fill="${G.trunk}"/>` +
             `<path d="M${hx-9.5} ${hy-22}v10 M${hx-15} ${hy-17}h11" stroke="#8b7459" stroke-width=".85"/><path d="M${hx+5} ${hy-3}h8" stroke="#b29b7d" stroke-width=".65"/><ellipse cx="${hx+11}" cy="${hy-9}" rx=".85" ry=".85" fill="#d9bc83"/>` + [0, 1.3, 2.6].map((d) => `<path class="__smoke" style="animation-delay:${d}s" d="M${hx+13} ${hy-57} q-5 -5 1 -10 t2 -9" stroke="#c2cad1" stroke-width="1.5" stroke-linecap="round" fill="none"/>`).join('') +
             `<g stroke="#526b48" fill="none" stroke-width=".9"><path d="M${hx-20} ${hy}q-3 -8 1 -15t-2 -11"/></g><g fill="#70875a">${[0,1,2,3,4].map(i=>`<ellipse cx="${hx-20+(i%2?2:-2)}" cy="${hy-4-i*5}" rx="2" ry="1.2" transform="rotate(${i%2?35:-35} ${hx-20} ${hy-4-i*5})"/>`).join("")}</g><g stroke="#bac1c4" opacity=".3" stroke-width=".55"><path d="M${hx-20} ${hy-32}h8m-3 -5h7m-1 -5h5 M${hx+13} ${hy-36}h7m-10 -5h5"/></g></g>`;
         const fx = CX + RX - 36;
@@ -214,7 +214,7 @@ export const garden = {
             bfly('bf2', [[CX + 130, CY - 120], [CX + 20, CY - 70], [CX - 110, CY - 140], [CX - 30, CY - 90], [CX + 200, CY - 70], [CX + 130, CY - 120]], '#f4d48b', 21);
         const riverEndY = CY + RY*Math.sqrt(1-((fx+5-CX)/RX)**2);
         const riverD = `M${CX+104} ${topY(CX+104)} C${CX+120} ${CY-22} ${CX+100} ${CY-10} ${CX+110} ${CY-4} S${CX+137} ${CY+2} ${fx+5} ${riverEndY+2}`;
-        const stream = `<path d="${riverD}" stroke="#7f9daa" stroke-width="9" fill="none"/><path d="${riverD}" stroke="#a4c0cb" stroke-width="6" fill="none"/><path d="${riverD}" stroke="#dbe5df" stroke-width="1" stroke-dasharray="7 13" class="__fall" fill="none" opacity=".42"/>`;
+        const stream = `<path d="${riverD}" stroke="#7d9ca5" stroke-width="8.5" fill="none"/><path d="${riverD}" stroke="url(#__streamWater)" stroke-width="6.5" fill="none"/><path d="${riverD}" stroke="#dbe5df" stroke-width=".8" stroke-dasharray="3 10 7 17" class="__fall" fill="none" opacity=".48"/>`;
         // Landscape planting zones are independently seeded, so edits to tree shapes do not move the garden.
         const land=rng(p.login+'landscape-v1');
         let ground='', plantings='', frontPlants='';
@@ -252,10 +252,10 @@ export const garden = {
         for(const [dx,dy,k] of [[96,-15,.75],[128,-9,.6],[116,7,.85],[160,3,.8],[137,22,.6]])frontPlants+=clump(CX+dx,CY+dy,k);
         const island = `<g class="__bob">` +
             fall +
-            `<path d="${under}" fill="${G.dirt}"/>` + strata + roots +
+            `<path d="${under}" fill="url(#__rockMaterial)"/>` + strata + roots +
             `<ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="${palette.grass}"/>` + `<ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="url(#__lawnShade)"/>` +
             `<path d="M${CX - RX} ${CY} A${RX} ${RY} 0 0 0 ${CX + RX} ${CY} L${CX + RX - 4} ${CY + 10} A${RX - 4} ${RY} 0 0 1 ${CX - RX + 4} ${CY + 10}Z" fill="${palette.edge}"/>` +
-            ground + meadow + `<ellipse cx="${hx+5}" cy="${hy+4}" rx="27" ry="6" fill="#263b36" opacity=".17"/>` + stream + `<g opacity=".83">${Array.from({length:10},(_,i)=>{const t=i/9,xx=hx+11+Math.sin(t*5)*7+t*8,yy=hy+2+t*(CY+27-hy);return `<ellipse cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" rx="${2.6+t*.9}" ry="${1.6+t*.6}" fill="${i%2?"#a79d86":"#8e8a7d"}" stroke="#d0c5a9" stroke-opacity=".35" stroke-width=".5" transform="rotate(${i%3*12-12} ${xx} ${yy})"/>`;}).join("")}</g>` + trees + house + plantings + flowers + frontPlants +
+            ground + meadow + `<ellipse cx="${hx+5}" cy="${hy+4}" rx="27" ry="6" fill="#263b36" opacity=".17"/>` + stream + `<ellipse cx="${CX+105}" cy="${topY(CX+104)+1}" rx="5.8" ry="2.4" fill="#898e81"/><ellipse cx="${CX+101}" cy="${topY(CX+104)-.5}" rx="3.6" ry="2.1" fill="#aca99a"/><ellipse cx="${CX+111}" cy="${topY(CX+104)+2}" rx="3.2" ry="1.7" fill="#737f76"/>` + `<g opacity=".83">${Array.from({length:10},(_,i)=>{const t=i/9,xx=hx+11+Math.sin(t*5)*7+t*8,yy=hy+2+t*(CY+27-hy);return `<ellipse cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" rx="${2.6+t*.9}" ry="${1.6+t*.6}" fill="${i%2?"#a79d86":"#8e8a7d"}" stroke="#d0c5a9" stroke-opacity=".35" stroke-width=".5" transform="rotate(${i%3*12-12} ${xx} ${yy})"/>`;}).join("")}</g>` + trees + house + plantings + flowers + frontPlants +
             `</g>`;
         const size = fitSize(c.name, 48, 365, FR, 24);
         let text = "";
@@ -280,7 +280,7 @@ export const garden = {
             fonts: FONTS,
             css: css(c.accent),
             radius: 22,
-            defs: `<radialGradient id="__lawnShade" cx="34%" cy="25%" r="80%"><stop stop-color="#d0d6aa" stop-opacity=".12"/><stop offset="1" stop-color="#203d36" stop-opacity=".22"/></radialGradient><linearGradient id="__waterfall" x2="0" y2="1"><stop stop-color="#b6d0d9" stop-opacity=".9"/><stop offset=".8" stop-color="#9fbccf" stop-opacity=".5"/><stop offset="1" stop-color="#b6d0d9" stop-opacity=".12"/></linearGradient><radialGradient id="__moonGlow"><stop offset="0" stop-color="#f6e8c7" stop-opacity=".13"/><stop offset="1" stop-color="#f6e8c7" stop-opacity="0"/></radialGradient><linearGradient id="__sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G.sky1}"/><stop offset="1" stop-color="${G.sky2}"/></linearGradient>`,
+            defs: `<linearGradient id="__rockMaterial" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#8b7962"/><stop offset=".38" stop-color="#756553"/><stop offset="1" stop-color="#4b474a"/></linearGradient><linearGradient id="__cottageWall" x1="0" y1="0" x2="1" y2=".55"><stop stop-color="#ded2b7"/><stop offset=".65" stop-color="#c4baa3"/><stop offset="1" stop-color="#a69f90"/></linearGradient><linearGradient id="__roofMaterial" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#78818a"/><stop offset=".45" stop-color="#596273"/><stop offset="1" stop-color="#434c60"/></linearGradient><linearGradient id="__streamWater" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#8eacb9"/><stop offset=".45" stop-color="#b5c9cd"/><stop offset=".72" stop-color="#91aebd"/><stop offset="1" stop-color="#b8ccd1"/></linearGradient><radialGradient id="__lawnShade" cx="34%" cy="25%" r="80%"><stop stop-color="#d0d6aa" stop-opacity=".12"/><stop offset="1" stop-color="#203d36" stop-opacity=".22"/></radialGradient><linearGradient id="__waterfall" x2="0" y2="1"><stop stop-color="#b6d0d9" stop-opacity=".9"/><stop offset=".8" stop-color="#9fbccf" stop-opacity=".5"/><stop offset="1" stop-color="#b6d0d9" stop-opacity=".12"/></linearGradient><radialGradient id="__moonGlow"><stop offset="0" stop-color="#f6e8c7" stop-opacity=".13"/><stop offset="1" stop-color="#f6e8c7" stop-opacity="0"/></radialGradient><linearGradient id="__sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G.sky1}"/><stop offset="1" stop-color="${G.sky2}"/></linearGradient>`,
             body,
         });
     },
