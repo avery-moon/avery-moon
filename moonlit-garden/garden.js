@@ -23,13 +23,18 @@ function css(accent) {
 .__drift{animation:__drift 40s linear infinite alternate}
 @keyframes __drift{to{transform:translateX(-60px)}}
 .__smoke{animation:__smoke 4s ease-out infinite;opacity:0}
-@keyframes __smoke{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.7}100%{transform:translate(14px,-46px) scale(1.6);opacity:0}}
+@keyframes __smoke{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.20}100%{transform:translate(14px,-46px) scale(1.6);opacity:0}}
 .__flap{transform-box:fill-box;transform-origin:center;animation:__flap .35s ease-in-out infinite alternate}
 @keyframes __flap{to{transform:scaleX(.25)}}
 .__fall{animation:__fall .9s linear infinite}
 @keyframes __fall{to{stroke-dashoffset:-24}}
 .__grow{transform-box:fill-box;transform-origin:50% 100%;animation:__grow 1s cubic-bezier(.2,.9,.3,1.3) both}
-@keyframes __grow{from{transform:scale(0)}}`;
+@keyframes __grow{from{transform:scale(0)}}
+.__window{animation:__window 4.8s ease-in-out infinite alternate}
+@keyframes __window{0%,70%{opacity:.82}35%,100%{opacity:1}}
+.__meteor{animation:__meteor 26s linear infinite;opacity:0}
+@keyframes __meteor{0%,88%,100%{opacity:0;transform:translate(0,0)}90%{opacity:.65}94%{opacity:0;transform:translate(65px,30px)}}
+@media(prefers-reduced-motion:reduce){.__window,.__meteor,.__bob,.__sway,.__drift,.__smoke,.__flap,.__fall,.__grow{animation:none!important}}`;
 }
 /** Five-petal flower centered at (x, y). */
 function flower(x, y, r, color) {
@@ -40,23 +45,59 @@ function flower(x, y, r, color) {
     }
     return s + `<circle cx="${x}" cy="${y}" r="${(r * 0.6).toFixed(1)}" fill="#e6c17b"/>`;
 }
-function tree(x, y, s, r, delay) {
-    const th = 19 + s * 27, cr = 12 + s * 14;
+// Seasonal art is calendar-based for the Northern Hemisphere, not a live phenology observation.
+function seasonFor(date) {
+    const m = Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',month:'numeric'}).format(new Date(date || Date.now())));
+    return m===12||m<=2?'winter':m<=5?'spring':m<=8?'summer':'autumn';
+}
+const SEASONS = {
+    spring:{grass:'#809c79',edge:'#4f7157',leaf:['#486c52','#638760','#92ac7b','#b7c799'],flowers:['#e2d7ed','#e5b9c7','#f3e2ae','#d9e5ee']},
+    summer:{grass:'#75956f',edge:'#456951',leaf:['#3e5f4c','#52765b','#769374','#96ad86'],flowers:['#b4a5d2','#d8ac96','#f4d48b','#e1d9cb']},
+    autumn:{grass:'#8a8d66',edge:'#596c4c',leaf:['#725f43','#96784e','#bf9360','#d4b17b'],flowers:['#c7a7c6','#d9b478','#b7a6cf','#dfc8a6']},
+    winter:{grass:'#788a80',edge:'#526b62',leaf:['#496251','#617765','#81917c','#a9b3a0'],flowers:['#e7e5da','#d2dcd9','#e9d6c1']}
+};
+function seasonalFlower(x,y,r,color,season,i) {
+    if(season==='winter') return `<path d="M${x} ${y+3} q-3 -4 -2 -8 M${x} ${y+3} q3 -4 2 -8" stroke="#849b83" stroke-width=".85" fill="none"/><path d="M${x-3} ${y-4} q3 -4 6 0 q-3 4 -6 0" fill="${color}" opacity=".9"/>`;
+    if(season==='spring' && i%3===0) return `<path d="M${x-3} ${y-2} Q${x-4} ${y-8} ${x} ${y-5} Q${x+4} ${y-8} ${x+3} ${y-2} Q${x} ${y+1} ${x-3} ${y-2}Z" fill="${color}"/>`;
+    if(season==='summer' && i%3===0) return `<g fill="${color}">${[0,1,2,3].map(j=>`<ellipse cx="${x+(j%2?.8:-.8)}" cy="${y-j*2}" rx="1.9" ry="1.1"/>`).join('')}</g>`;
+    return flower(x,y,r,color);
+}
+// Mean synodic month approximation; northern hemisphere waxing light on right.
+function moonArt(date,x,y) {
+    const period=29.530588853, epoch=Date.UTC(2000,0,6,18,14);
+    const age=(((new Date(date||Date.now()).getTime()-epoch)/86400000)%period+period)%period;
+    const phase=age/period, k=(1-Math.cos(phase*2*Math.PI))/2, radius=26;
+    const waxing=phase<.5, side=waxing?1:0, rx=Math.max(.001,Math.abs(Math.cos(phase*2*Math.PI))*radius);
+    const term=k<.5?1-side:side;
+    const d=`M${x} ${y-radius} A${radius} ${radius} 0 0 ${side} ${x} ${y+radius} A${rx} ${radius} 0 0 ${term} ${x} ${y-radius}Z`;
+    return `<g><title>Approximate lunar illumination: ${Math.round(k*100)}%</title><circle cx="${x}" cy="${y}" r="46" fill="url(#__moonGlow)" opacity="${(.15+k*.85).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="${radius}" fill="#26344c" stroke="#aebbcf" stroke-opacity=".13"/>${k>.005?`<path d="${d}" fill="#f6e8c7"/>`:''}</g>`;
+}
+function tree(x, y, s, r, delay, species=0, season='summer') {
+    const th = 23 + s * 30, cr = 13 + s * 15;
     let canopy = '';
     const cy = y - th - cr * .5;
-    const greens = ['#3e5f4c','#52765b','#769374','#96ad86'];
-    const trunk = `<path d="M${x-3} ${y+3} Q${x-1} ${y-th*.5} ${x-3} ${cy} L${x+1} ${cy} Q${x+2} ${y-th*.4} ${x+4} ${y+3}Z" fill="${G.trunk}"/><path d="M${x} ${y-th*.45} l${-cr*.65} ${-cr*.7} M${x} ${y-th*.65} l${cr*.6} ${-cr*.55}" fill="none" stroke="${G.trunk}" stroke-width="2" stroke-linecap="round"/>`;
-    const clusters = [[-.55,.18,.65],[.55,.22,.66],[0,-.33,.9],[-.42,-.45,.57],[.43,-.35,.59],[0,.22,.67]];
+    const greens = SEASONS[season].leaf;
+    const kind=species%4;
+    const evergreen=kind===3;
+    const bare=season==='winter'&&!evergreen;
+    const bark=kind===2?'#bcb5a3':G.trunk;
+    const trunk = `<path d="M${x-3} ${y+3} Q${x-1} ${y-th*.5} ${x-3} ${cy} L${x+1} ${cy} Q${x+2} ${y-th*.4} ${x+4} ${y+3}Z" fill="${bark}"/><path d="M${x} ${y-th*.45} l${-cr*.65} ${-cr*.7} M${x} ${y-th*.65} l${cr*.6} ${-cr*.55}" fill="none" stroke="${bark}" stroke-width="2" stroke-linecap="round"/>`;
+    const clusters = kind===1?[[-.72,.3,.52],[.72,.3,.52],[0,-.35,.85],[-.45,-.35,.6],[.45,-.35,.6],[0,.2,.7]]:kind===2?[[0,-.75,.52],[-.4,-.3,.55],[.4,-.15,.55],[0,.28,.55]]:[[ -.55,.18,.65],[.55,.22,.66],[0,-.33,.9],[-.42,-.45,.57],[.43,-.35,.59],[0,.22,.67]];
+    if(evergreen) { for(let j=0;j<5;j++){const yy=y-8-j*(th+cr)*.16,ww=cr*(1-j*.14); canopy+=`<path d="M${x} ${yy-22} Q${x-ww*.45} ${yy-8} ${x-ww} ${yy+6} Q${x-ww*.25} ${yy+2} ${x} ${yy+7} Q${x+ww*.35} ${yy+3} ${x+ww} ${yy+6} Q${x+ww*.45} ${yy-9} ${x} ${yy-22}Z" fill="${['#385b4c','#466b56','#557c60','#658b6d','#799a77'][j]}"/>`; if(season==='winter')canopy+=`<path d="M${x-ww*.55} ${yy-5} Q${x} ${yy-12} ${x+ww*.42} ${yy-5}" stroke="#c8d5d1" stroke-width="1.5" opacity=".65" fill="none"/>`; } }
+    if(bare){for(let j=0;j<7;j++){const sign=j%2?1:-1, yy=y-th*.35-j*th*.085, xx=x+sign*cr*(.45+(j%3)*.18);canopy+=`<path d="M${x} ${yy} Q${x+sign*cr*.3} ${yy-8} ${xx} ${yy-20} m${-sign*cr*.2} 7 l${sign*2} -9" stroke="${bark}" stroke-width="${j<2?1.7:1.05}" fill="none" stroke-linecap="round"/>`;}}
+    if(!evergreen&&!bare)
     clusters.forEach(([dx,dy,k],i)=>{
         const cx=x+dx*cr, yy=cy+dy*cr, rr=cr*k;
         const pts=Array.from({length:18},(_,j)=>{
-            const a=j*Math.PI/9, rad=rr*r.range(.83,1.12);
-            return [(cx+Math.cos(a)*rad).toFixed(1),(yy+Math.sin(a)*rad*.86).toFixed(1)];
+            const a=j*Math.PI/9, rad=rr*r.range(.87,1.1);
+            return [(cx+Math.cos(a)*rad).toFixed(1),(yy+Math.sin(a)*rad*(kind===2?1.18:.86)).toFixed(1)];
         });
         const d=pts.map((p,j)=>{const prev=pts[(j+17)%18];return (j===0?'M':'Q'+prev.join(' ')+' ')+((+prev[0]+ +p[0])/2).toFixed(1)+' '+((+prev[1]+ +p[1])/2).toFixed(1)}).join(' ')+' Q'+pts[17].join(' ')+' '+((+pts[17][0]+ +pts[0][0])/2).toFixed(1)+' '+((+pts[17][1]+ +pts[0][1])/2).toFixed(1)+'Z';
-        canopy+=`<path d="${d}" fill="${greens[Math.min(3,Math.floor(i/2))]}"/>`;
+        canopy+=`<path d="${d}" fill="${greens[Math.min(3,Math.floor(i/2))]}"/><path d="${d}" fill="none" stroke="#c3d0b4" stroke-width=".45" opacity=".18"/>`;
         for(let j=0;j<5;j++){const a=r.range(0,6.28),rad=r.range(.1,.65)*rr;const lx=cx+Math.cos(a)*rad,ly=yy+Math.sin(a)*rad*.8;canopy+=`<path d="M${lx.toFixed(1)} ${ly.toFixed(1)} q2 -2 4 -1" stroke="#b7c7a0" stroke-width=".7" stroke-linecap="round" opacity=".24" fill="none"/>`;}
     });
+    if(kind===1&&!bare){for(let j=0;j<11;j++){const dx=(j-5)*cr*.19;canopy+=`<path d="M${x+dx} ${cy-4} q${dx*.15} 10 ${dx*.2} ${12+Math.abs(dx)*.5}" stroke="${greens[2]}" stroke-width="1.4" opacity=".8" fill="none" stroke-linecap="round"/>`;}}
+    if(kind===2)for(let j=0;j<5;j++)canopy+=`<path d="M${x-2} ${y-6-j*5}h4" stroke="#686964" stroke-width=".9"/>`;
     return `<g class="__sway" style="animation-delay:-${delay.toFixed(2)}s">${trunk}${canopy}</g>`;
 }
 function paper(c, w, h, title, inner) {
@@ -79,6 +120,7 @@ export const garden = {
     schemes: ['light'],
     header(c) {
         const p = c.p;
+        const season=seasonFor(p.fetchedAt), palette=SEASONS[season];
         const H = 340;
         const r = rng(p.login + 'garden');
         const CX = 610;
@@ -125,12 +167,13 @@ export const garden = {
         const maxStars = Math.max(...repos.map((x) => x.stars), 1);
         const treeCount = Math.max(3, repos.length + 1);
         let trees = '';
+        let planted=0;
         for (let i = 0; i < treeCount; i++) {
             const x = CX - RX + 70 + (i / Math.max(1, treeCount - 1)) * (2 * RX - 140) + r.range(-10, 10);
             if (Math.abs(x - (CX - 80)) < 34)
                 continue; // leave room for the house
             const s = repos[i] ? 0.3 + 0.7 * Math.sqrt(repos[i].stars / maxStars) : r.range(0.2, 0.45);
-            trees += tree(x, topY(x) + 10, s, r, r.range(0, 4));
+            trees += tree(x, topY(x) + 10, s, r, r.range(0, 4), planted++, season);
         }
         // flowers from contributions
         const fcount = Math.min(46, 8 + Math.round(p.stats.contributions / 35));
@@ -139,15 +182,15 @@ export const garden = {
             const x = r.range(CX - RX + 26, CX + RX - 26);
             const yTop = topY(x) + 6;
             const y = r.range(yTop, CY + RY - 8);
-            flowers += `<g class="__grow" style="animation-delay:${(0.3 + i * 0.03).toFixed(2)}s"><line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y + 6).toFixed(1)}" stroke="${G.grassD}" stroke-width="1.2"/>${flower(+x.toFixed(1), +y.toFixed(1), r.range(1.8, 2.8), i % 4 === 0 ? c.accent : r.pick(PETALS))}</g>`;
+            flowers += `<g class="__grow" style="animation-delay:${(0.3 + i * 0.03).toFixed(2)}s"><line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y + 6).toFixed(1)}" stroke="${G.grassD}" stroke-width="1.2"/>${seasonalFlower(+x.toFixed(1), +y.toFixed(1), r.range(1.8, 2.8), r.pick(palette.flowers), season,i)}</g>`;
         }
         const hx = CX - 80;
         const hy = topY(hx) + 12;
-        const house = `<g transform="translate(${hx} ${hy}) scale(1.17) translate(${-hx} ${-hy})"><rect x="${hx - 22}" y="${hy - 30}" width="44" height="30" rx="2" fill="#c9c1ac" stroke="${G.dirtD}" stroke-width="1.5"/>` +
-            `<g stroke="#766d66" stroke-width=".65" opacity=".45"><path d="M${hx-20} ${hy-24}h16m12 0h11M${hx-20} ${hy-16}h5m13 0h21M${hx-20} ${hy-8}h22m10 0h7M${hx-12} ${hy-24}v-5m18 5v-5m-24 13v8m18-8v8"/></g>` + `<path d="M${hx - 29} ${hy - 28}L${hx} ${hy - 52}L${hx + 29} ${hy - 28}Z" fill="#946e6b" stroke="${G.dirtD}" stroke-width="1.5" stroke-linejoin="round"/>` +
-            `<path d="M${hx-19} ${hy-36}h38m-29 -7h20" stroke="#c8aaa1" stroke-width=".8" opacity=".45"/>` + `<rect x="${hx + 10}" y="${hy - 56}" width="7" height="14" fill="#795d58"/>` +
-            `<rect x="${hx - 15}" y="${hy - 22}" width="11" height="10" rx="1" fill="#f4d48b"/><rect x="${hx + 4}" y="${hy - 18}" width="10" height="18" rx="1" fill="${G.trunk}"/>` +
-            `<path d="M${hx-9.5} ${hy-22}v10 M${hx-15} ${hy-17}h11" stroke="#8b7459" stroke-width=".85"/><path d="M${hx+5} ${hy-3}h8" stroke="#b29b7d" stroke-width=".65"/><ellipse cx="${hx+11}" cy="${hy-9}" rx=".85" ry=".85" fill="#d9bc83"/>` + [0, 1.3, 2.6].map((d) => `<circle class="__smoke" style="animation-delay:${d}s" cx="${hx + 13.5}" cy="${hy - 60}" r="5" fill="#fff"/>`).join('') +
+        const house = `<g transform="translate(${hx} ${hy}) scale(1.22) translate(${-hx} ${-hy})"><rect x="${hx - 22}" y="${hy - 30}" width="44" height="30" rx="2" fill="#c9c1ac" stroke="${G.dirtD}" stroke-width="1.5"/>` +
+            `<g stroke="#766d66" stroke-width=".65" opacity=".45"><path d="M${hx-20} ${hy-24}h16m12 0h11M${hx-20} ${hy-16}h5m13 0h21M${hx-20} ${hy-8}h22m10 0h7M${hx-12} ${hy-24}v-5m18 5v-5m-24 13v8m18-8v8"/></g>` + `<path d="M${hx - 29} ${hy - 28}L${hx} ${hy - 52}L${hx + 29} ${hy - 28}Z" fill="#596273" stroke="${G.dirtD}" stroke-width="1.5" stroke-linejoin="round"/>` +
+            `<path d="M${hx-19} ${hy-36}h38m-29 -7h20" stroke="#9aabb8" stroke-width=".8" opacity=".45"/>` + `<rect x="${hx + 10}" y="${hy - 56}" width="7" height="14" fill="#795d58"/>` +
+            `<path d="M${hx-18} ${hy-28}V${hy-3} M${hx+18} ${hy-28}V${hy-3} M${hx-22} ${hy-25}H${hx+22} M${hx-18} ${hy-28}l9 10 M${hx+18} ${hy-28}l-9 10" stroke="#67534a" stroke-width="1.7" fill="none"/><path d="M${hx-11} ${hy-29} L${hx-11} ${hy-43} L${hx} ${hy-58} L${hx+11} ${hy-43} L${hx+11} ${hy-29}Z" fill="#c9c1ac" stroke="#62534c" stroke-width="1.3"/><path d="M${hx-14} ${hy-42}L${hx} ${hy-61}L${hx+14} ${hy-42}" fill="none" stroke="#4e5666" stroke-width="3" stroke-linejoin="round"/><rect class="__window" x="${hx-4}" y="${hy-44}" width="8" height="10" rx="1" fill="#f4d48b"/><path d="M${hx} ${hy-44}v10 M${hx-4} ${hy-39}h8" stroke="#8b7459" stroke-width=".8"/><rect class="__window" x="${hx - 15}" y="${hy - 22}" width="11" height="10" rx="1" fill="#f4d48b"/><rect x="${hx + 4}" y="${hy - 18}" width="10" height="18" rx="1" fill="${G.trunk}"/>` +
+            `<path d="M${hx-9.5} ${hy-22}v10 M${hx-15} ${hy-17}h11" stroke="#8b7459" stroke-width=".85"/><path d="M${hx+5} ${hy-3}h8" stroke="#b29b7d" stroke-width=".65"/><ellipse cx="${hx+11}" cy="${hy-9}" rx=".85" ry=".85" fill="#d9bc83"/>` + [0, 1.3, 2.6].map((d) => `<circle class="__smoke" style="animation-delay:${d}s" cx="${hx + 13.5}" cy="${hy - 60}" r="5" fill="#b9c2cc" opacity=".22"/>`).join('') +
             `</g>`;
         const fx = CX + RX - 36;
         const fall = `<path d="M${fx} ${topY(fx)+4} C${fx-4} ${CY+45} ${fx+5} ${CY+72} ${fx-3} ${H} L${fx+13} ${H} C${fx+17} ${CY+72} ${fx+8} ${CY+45} ${fx+11} ${topY(fx)+4}Z" fill="#9fbccf" opacity=".64"/>` +
@@ -164,9 +207,9 @@ export const garden = {
         const island = `<g class="__bob">` +
             fall +
             `<path d="${under}" fill="${G.dirt}"/>` + strata + roots +
-            `<ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="${G.grass}"/>` +
-            `<path d="M${CX - RX} ${CY} A${RX} ${RY} 0 0 0 ${CX + RX} ${CY} L${CX + RX - 4} ${CY + 10} A${RX - 4} ${RY} 0 0 1 ${CX - RX + 4} ${CY + 10}Z" fill="${G.grassD}"/>` +
-            meadow + house + trees + flowers +
+            `<ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="${palette.grass}"/>` +
+            `<path d="M${CX - RX} ${CY} A${RX} ${RY} 0 0 0 ${CX + RX} ${CY} L${CX + RX - 4} ${CY + 10} A${RX - 4} ${RY} 0 0 1 ${CX - RX + 4} ${CY + 10}Z" fill="${palette.edge}"/>` +
+            meadow + `<path d="M${hx+10} ${hy-1} Q${hx+25} ${hy+14} ${hx+8} ${CY+17} T${hx+19} ${CY+30}" stroke="#b1a38b" stroke-width="6" stroke-linecap="round" fill="none" opacity=".8"/><path d="M${hx+10} ${hy-1} Q${hx+25} ${hy+14} ${hx+8} ${CY+17} T${hx+19} ${CY+30}" stroke="#d2c2a4" stroke-width="1.2" stroke-dasharray="3 5" fill="none"/>` + house + trees + flowers +
             `</g>`;
         const size = fitSize(c.name, 48, 365, FR, 24);
         let text = "";
@@ -181,12 +224,12 @@ export const garden = {
             text += `<text x="36" y="${ty}" class="__s" style="font-size:12.5px">${flowerDot()} ${esc(truncate(l, 50))}</text>`;
             ty += 19;
         });
-        const chip = `${treeCount} trees · ${grouped(fcount)} flowers`;
+        const chip = `${planted} trees · ${grouped(fcount)} ${season==='winter'?'winter blooms':'flowers'}`;
         
         text += `<text x="44" y="${ty+22}" class="__s __soft" style="font-size:11px">${esc(chip)}</text>`;
         const body = `<rect width="${W}" height="${H}" fill="url(#__sky)"/>` +
-            `<circle cx="${W - 70}" cy="64" r="48" fill="url(#__moonGlow)"/><circle cx="${W - 70}" cy="64" r="28" fill="#f6e8c7"/><circle cx="${W - 60}" cy="54" r="27" fill="#202c43"/>` +
-            Array.from({length: 48}, (_, i) => { const x = 18 + (i * 83 % (W - 36)); const y = 12 + (i * 37 % (x < 405 ? 78 : 116)); return `<circle cx="${x}" cy="${y}" r="${i % 7 === 0 ? 1.2 : .65}" fill="#eee6d5" opacity="${i % 3 === 0 ? .38 : .55}"/>`; }).join("") + cloudsSvg + island + butterflies + text;
+            moonArt(p.fetchedAt,W-70,64) +
+            Array.from({length: 48}, (_, i) => { const x = 18 + (i * 83 % (W - 36)); const y = 12 + (i * 37 % (x < 405 ? 78 : 116)); return `<circle cx="${x}" cy="${y}" r="${i % 7 === 0 ? 1.2 : .65}" fill="#eee6d5" opacity="${i % 3 === 0 ? .38 : .55}"/>`; }).join("") + cloudsSvg + `<path class="__meteor" d="M570 37l-17 -8" stroke="#eee6d5" stroke-width="1" stroke-linecap="round"/>` + island + butterflies + text;
         return card(W, H, `${c.name} · GitHub profile`, {
             fonts: FONTS,
             css: css(c.accent),
@@ -245,7 +288,7 @@ export const garden = {
     repo(c, r) {
         const maxS = Math.max(...c.p.repos.map((x) => x.stars), 1);
         const s = 0.25 + 0.75 * Math.sqrt(r.stars / maxS);
-        let inner = `<g transform="translate(36 ${78}) scale(.62)">${tree(0, 0, s, rng(r.name), 0)}</g>`;
+        let inner = `<g transform="translate(36 ${78}) scale(.62)">${tree(0, 0, s, rng(r.name), 0, Math.max(0,c.p.repos.findIndex(x=>x.name===r.name)), seasonFor(c.p.fetchedAt))}</g>`;
         inner += `<text x="64" y="44" class="__h" style="font-size:${fitSize(r.name, 19, 290, FR, 12)}px">${esc(truncate(r.name, 30))}</text>`;
         wrap(({ "averymoon.co": "Professional portfolio, research and writing.", "beyond-the-burn": "Interactive documentary on wildfire smoke and its far-reaching effects.", "themoonaswesawit": "A visual exploration of the Moon." })[r.name] || r.description || "Project in development.", 44, 2).forEach((l, i) => {
             inner += `<text x="64" y="${68 + i * 16}" class="__s __soft" style="font-size:11.5px">${esc(l)}</text>`;
@@ -292,14 +335,15 @@ export const garden = {
     },
     footer(c) {
         const r = rng(c.p.login + 'meadow');
+        const season=seasonFor(c.p.fetchedAt), palette=SEASONS[season];
         let fl = '';
         for (let i = 0; i < 34; i++) {
             const x = r.range(10, W - 10);
             const y = r.range(52, 62);
-            fl += `<g class="__sway" style="animation-delay:-${r.range(0, 4).toFixed(1)}s"><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y.toFixed(1)}" y2="${(y + 12).toFixed(1)}" stroke="${G.grassD}" stroke-width="1.2"/>${flower(+x.toFixed(1), +y.toFixed(1), 2.4, r.pick(PETALS))}</g>`;
+            fl += `<g class="__sway" style="animation-delay:-${r.range(0, 4).toFixed(1)}s"><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y.toFixed(1)}" y2="${(y + 12).toFixed(1)}" stroke="${G.grassD}" stroke-width="1.2"/>${seasonalFlower(+x.toFixed(1), +y.toFixed(1), 2.4, r.pick(palette.flowers),season,i)}</g>`;
         }
         const body = `<rect width="${W}" height="84" fill="url(#__sky)"/>` +
-            `<path d="M0 58Q120 44 260 56T540 54T840 52V84H0Z" fill="${G.grass}"/><path d="M0 66Q160 58 320 66T640 64T840 66V84H0Z" fill="${G.grassD}"/>` +
+            `<path d="M0 58Q120 44 260 56T540 54T840 52V84H0Z" fill="${palette.grass}"/><path d="M0 66Q160 58 320 66T640 64T840 66V84H0Z" fill="${palette.edge}"/>` +
             fl +
             `<text x="${W / 2}" y="32" text-anchor="middle" class="__h" style="font-size:11px">tended daily by Readme Atelier · ${updatedLabel(c.p.fetchedAt)}</text>`;
         return card(W, 84, 'Footer', {
